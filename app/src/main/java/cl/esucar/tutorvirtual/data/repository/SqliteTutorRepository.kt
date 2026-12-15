@@ -13,15 +13,21 @@ import cl.esucar.tutorvirtual.data.local.TutorDatabaseHelper
 import cl.esucar.tutorvirtual.domain.model.AuthResult
 import cl.esucar.tutorvirtual.domain.model.Deliverable
 import cl.esucar.tutorvirtual.domain.model.DeliverableStatus
+import cl.esucar.tutorvirtual.domain.model.Faq
+import cl.esucar.tutorvirtual.domain.model.INSTITUTIONAL_RECOVERY_CODE
 import cl.esucar.tutorvirtual.domain.model.InstitutionType
+import cl.esucar.tutorvirtual.domain.model.PasswordRecoveryResult
 import cl.esucar.tutorvirtual.domain.model.ProjectTopic
+import cl.esucar.tutorvirtual.domain.model.StageEvidence
 import cl.esucar.tutorvirtual.domain.model.UserProfile
 import cl.esucar.tutorvirtual.domain.model.UserRole
 import cl.esucar.tutorvirtual.domain.model.buildFullName
 import cl.esucar.tutorvirtual.domain.model.demoDeliverables
+import cl.esucar.tutorvirtual.domain.model.demoFaqs
 import cl.esucar.tutorvirtual.domain.model.demoStages
 import cl.esucar.tutorvirtual.domain.model.isEmailForInstitution
 import cl.esucar.tutorvirtual.domain.model.isValidInstitutionalEmail
+import cl.esucar.tutorvirtual.domain.model.resolveProfileRank
 import cl.esucar.tutorvirtual.domain.repository.AcademicRepository
 import cl.esucar.tutorvirtual.domain.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -208,24 +214,103 @@ class SqliteTutorRepository(context: Context) : AuthRepository, AcademicReposito
         }
     }
 
-    override fun loginQuickSso(provider: String): UserProfile {
+    override fun recoverPassword(
+        emailInput: String,
+        recoveryCode: String,
+        newPassword: String
+    ): PasswordRecoveryResult {
+        val email = emailInput.trim().lowercase(Locale.ROOT)
+        if (newPassword.length < 8) return PasswordRecoveryResult.WeakPassword
+        if (!recoveryCode.trim().equals(INSTITUTIONAL_RECOVERY_CODE, ignoreCase = true)) {
+            return PasswordRecoveryResult.InvalidCode
+        }
+        return try {
+            val db = database.writableDatabase
+            val userId = db.query(
+                "users",
+                arrayOf("id"),
+                "email = ?",
+                arrayOf(email),
+                null,
+                null,
+                null
+            ).use { cursor ->
+                if (cursor.moveToFirst()) cursor.getLong(0) else null
+            } ?: return PasswordRecoveryResult.UserNotFound
+
+            val salt = PasswordHasher.newSalt()
+            val values = ContentValues().apply {
+                put("password_hash", PasswordHasher.hash(newPassword, salt))
+                put("password_salt", salt)
+            }
+            db.update("users", values, "id = ?", arrayOf(userId.toString()))
+            PasswordRecoveryResult.Success
+        } catch (_: SQLiteException) {
+            PasswordRecoveryResult.PersistenceError
+        }
+    }
+
+    override fun loginQuickSso(provider: String, role: UserRole): UserProfile {
+        val institution = if (role.defaultDomain == "carabineros.cl") {
+            InstitutionType.CARABINEROS
+        } else {
+            InstitutionType.ESUCAR
+        }
         val demoProfile = UserProfile(
-            rank = "Sargento 2°",
+            rank = resolveProfileRank(institution, role, "Sargento 2°"),
             firstName = "Marcos",
             firstLastName = "Soto",
             secondLastName = "Rojas",
             fullName = "Marcos Soto Rojas",
-            email = "marcos.soto@carabineros.cl",
+            email = "marcos.soto.${role.name.lowercase(Locale.ROOT)}@${role.defaultDomain}",
             researchTopic = "Estrategias de Seguridad Preventiva Cuadrante",
-            tutorName = "Mayor R. González",
-            ssoProvider = provider,
-            institutionType = InstitutionType.CARABINEROS,
-            userRole = UserRole.FUNCIONARIO,
+            tutorName = "Prof. Dr. Nelson Soto V. (Metodología ESUCAR)",
+            ssoProvider = "$provider (${role.label})",
+            institutionType = institution,
+            userRole = role,
             isLoggedIn = true
         )
         _currentProfile.value = demoProfile
         saveUserProfile(demoProfile)
         return demoProfile
+    }
+
+    override fun listRegisteredUsers(): List<UserProfile> {
+        return try {
+            database.readableDatabase.query(
+                "users",
+                USER_COLUMNS,
+                null,
+                null,
+                null,
+                null,
+                "id ASC"
+            ).use { cursor ->
+                buildList {
+                    while (cursor.moveToNext()) add(cursor.toUserProfile(isLoggedIn = false))
+                }
+            }
+        } catch (_: SQLiteException) {
+            emptyList()
+        }
+    }
+
+    override fun updateUserRole(email: String, newRole: UserRole): Boolean {
+        return try {
+            val clean = email.trim().lowercase(Locale.ROOT)
+            val rows = database.writableDatabase.update(
+                "users",
+                ContentValues().apply { put("user_role", newRole.name) },
+                "email = ?",
+                arrayOf(clean)
+            )
+            if (rows > 0 && _currentProfile.value.email.equals(clean, ignoreCase = true)) {
+                _currentProfile.value = _currentProfile.value.copy(userRole = newRole)
+            }
+            rows > 0
+        } catch (_: SQLiteException) {
+            false
+        }
     }
 
     private fun setCurrentSession(userId: Long) {
@@ -369,6 +454,90 @@ class SqliteTutorRepository(context: Context) : AuthRepository, AcademicReposito
 
     override fun deleteProjectTopic(id: String) {
         database.writableDatabase.delete("project_topics", "id = ?", arrayOf(id))
+    }
+
+    override fun loadStageEvidences(): Map<String, StageEvidence> {
+        return try {
+            database.readableDatabase.query(
+                "stage_evidences",
+                arrayOf("stage_id", "photo_path", "document_name"),
+                null,
+                null,
+                null,
+                null,
+                null
+            ).use { cursor ->
+                buildMap {
+                    while (cursor.moveToNext()) {
+                        val stageId = cursor.getString(0)
+                        put(
+                            stageId,
+                            StageEvidence(
+                                stageId = stageId,
+                                photoPath = cursor.getString(1),
+                                documentName = cursor.getString(2)
+                            )
+                        )
+                    }
+                }
+            }
+        } catch (_: SQLiteException) {
+            emptyMap()
+        }
+    }
+
+    override fun saveStageEvidence(evidence: StageEvidence) {
+        database.writableDatabase.insertWithOnConflict(
+            "stage_evidences",
+            null,
+            ContentValues().apply {
+                put("stage_id", evidence.stageId)
+                put("photo_path", evidence.photoPath)
+                put("document_name", evidence.documentName)
+            },
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+    }
+
+    override fun loadFaqs(): List<Faq> {
+        val custom = try {
+            database.readableDatabase.query(
+                "custom_faqs",
+                arrayOf("question", "category", "answer"),
+                null,
+                null,
+                null,
+                null,
+                "id DESC"
+            ).use { cursor ->
+                buildList {
+                    while (cursor.moveToNext()) {
+                        add(
+                            Faq(
+                                question = cursor.getString(0),
+                                category = cursor.getString(1),
+                                answer = cursor.getString(2)
+                            )
+                        )
+                    }
+                }
+            }
+        } catch (_: SQLiteException) {
+            emptyList()
+        }
+        return custom + demoFaqs
+    }
+
+    override fun addFaq(faq: Faq) {
+        database.writableDatabase.insert(
+            "custom_faqs",
+            null,
+            ContentValues().apply {
+                put("question", faq.question.trim())
+                put("category", faq.category.trim())
+                put("answer", faq.answer.trim())
+            }
+        )
     }
 
     private fun migrateLegacyPreferencesIfNeeded() {
@@ -550,7 +719,7 @@ class SqliteTutorRepository(context: Context) : AuthRepository, AcademicReposito
                 InstitutionType.valueOf(getString(getColumnIndexOrThrow("institution_type")))
             }.getOrDefault(InstitutionType.ESUCAR),
             userRole = getColumnIndex("user_role").takeIf { it >= 0 }?.let { idx ->
-                runCatching { UserRole.valueOf(getString(idx)) }.getOrNull()
+                UserRole.fromStoredValue(getString(idx))
             } ?: UserRole.ESTUDIANTE,
             isLoggedIn = isLoggedIn
         )

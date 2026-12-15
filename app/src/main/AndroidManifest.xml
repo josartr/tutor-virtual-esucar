@@ -27,6 +27,7 @@
         android:theme="@style/Theme.TutorVirtual"
         android:label="Tutor Virtual ESUCAR"
         android:allowBackup="true"
+        android:usesCleartextTraffic="true"
         android:supportsRtl="true">
         <activity
             android:name=".MainActivity"

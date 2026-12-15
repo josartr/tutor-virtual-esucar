@@ -66,6 +66,7 @@ fun DashboardScreen(
     onAddTopicClick: () -> Unit,
     onDeleteTopicClick: (ProjectTopic) -> Unit,
     onOpenProfileClick: () -> Unit,
+    onOpenAdminUsersClick: () -> Unit = {},
     onNavigateToGuide: () -> Unit,
     onDeliverableStatusChange: (String, DeliverableStatus) -> Unit
 ) {
@@ -79,7 +80,7 @@ fun DashboardScreen(
     ) {
         item {
             AnimatedVisibility(true, enter = fadeIn() + slideInVertically()) {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
                         "Hola, ${profile.rank} ${profile.fullName}".trim(),
                         fontSize = 23.sp,
@@ -87,10 +88,23 @@ fun DashboardScreen(
                         color = InstitutionalColors.GreenDark
                     )
                     Text(
-                        "${profile.userRole.label} · ${profile.institutionType.label} · Avanza con claridad en tu Trabajo de Título.",
+                        "${profile.userRole.label} · ${profile.institutionType.label} · ${profile.userRole.privilegeSummary}",
                         color = InstitutionalColors.MutedText,
-                        fontSize = 13.sp
+                        fontSize = 12.sp
                     )
+                    if (profile.userRole.canManageUsers) {
+                        Spacer(Modifier.height(4.dp))
+                        FilledTonalButton(
+                            onClick = onOpenAdminUsersClick,
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = InstitutionalColors.NavySoft,
+                                contentColor = InstitutionalColors.Navy
+                            )
+                        ) {
+                            Text("Panel Administrador · Gestionar Usuarios y Roles", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
                 }
             }
         }
@@ -356,10 +370,12 @@ fun DashboardScreen(
         item { SectionTitle("Próximo paso", "Ver guía metodológica", onClick = onNavigateToGuide) }
 
         item {
-            state.deliverables.firstOrNull { it.status != DeliverableStatus.APPROVED }?.let { next ->
+            state.deliverableItems.firstOrNull { it.deliverable.status != DeliverableStatus.APPROVED }?.let { next ->
                 DeliverableCardItem(
-                    item = next,
-                    onStatusSelected = { status -> onDeliverableStatusChange(next.id, status) },
+                    item = next.deliverable,
+                    urgency = next.urgency,
+                    allowedStatuses = profile.userRole.allowedDeliverableStatuses(),
+                    onStatusSelected = { status -> onDeliverableStatusChange(next.deliverable.id, status) },
                     showActions = false
                 )
             }

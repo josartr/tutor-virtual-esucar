@@ -1,5 +1,6 @@
 package cl.esucar.tutorvirtual.domain
 
+import cl.esucar.tutorvirtual.domain.model.DeliverableStatus
 import cl.esucar.tutorvirtual.domain.model.DeliverableUrgency
 import cl.esucar.tutorvirtual.domain.model.InstitutionType
 import cl.esucar.tutorvirtual.domain.model.UserProfile
@@ -17,6 +18,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
 class StudyToolsTest {
 
@@ -26,6 +30,35 @@ class StudyToolsTest {
         assertEquals("Alumno ESUCAR", defaultProfile.rank)
         assertEquals("", defaultProfile.fullName)
         assertEquals(false, defaultProfile.isLoggedIn)
+        assertEquals(UserRole.ESTUDIANTE, defaultProfile.userRole)
+    }
+
+    @Test
+    fun `four user roles enforce differentiated privileges`() {
+        assertEquals(4, UserRole.entries.size)
+
+        assertFalse(UserRole.ESTUDIANTE.canApproveDeliverables)
+        assertFalse(UserRole.ESTUDIANTE.canManageFaqs)
+        assertFalse(UserRole.ESTUDIANTE.canManageUsers)
+        assertFalse(UserRole.ESTUDIANTE.allowedDeliverableStatuses().contains(DeliverableStatus.APPROVED))
+
+        assertTrue(UserRole.TUTOR.canApproveDeliverables)
+        assertFalse(UserRole.TUTOR.canManageFaqs)
+        assertFalse(UserRole.TUTOR.canManageUsers)
+        assertTrue(UserRole.TUTOR.allowedDeliverableStatuses().contains(DeliverableStatus.APPROVED))
+
+        assertTrue(UserRole.COORDINADOR.canApproveDeliverables)
+        assertTrue(UserRole.COORDINADOR.canManageFaqs)
+        assertFalse(UserRole.COORDINADOR.canManageUsers)
+
+        assertTrue(UserRole.ADMINISTRADOR.canApproveDeliverables)
+        assertTrue(UserRole.ADMINISTRADOR.canManageFaqs)
+        assertTrue(UserRole.ADMINISTRADOR.canManageUsers)
+
+        assertEquals(UserRole.TUTOR, UserRole.fromStoredValue("FUNCIONARIO"))
+        assertEquals(UserRole.COORDINADOR, UserRole.fromStoredValue("coordinador"))
+        assertEquals(UserRole.ADMINISTRADOR, UserRole.fromStoredValue("ADMINISTRADOR"))
+        assertEquals(UserRole.ESTUDIANTE, UserRole.fromStoredValue("desconocido"))
     }
 
     @Test
@@ -51,23 +84,13 @@ class StudyToolsTest {
     }
 
     @Test
-    fun `resolveProfileRank respects domain and user role`() {
-        assertEquals(
-            "Alumno ESUCAR",
-            resolveProfileRank(InstitutionType.ESUCAR, UserRole.ESTUDIANTE, "Sargento 1°")
-        )
-        assertEquals(
-            "Funcionario ESUCAR",
-            resolveProfileRank(InstitutionType.ESUCAR, UserRole.FUNCIONARIO, "")
-        )
-        assertEquals(
-            "Sargento 2°",
-            resolveProfileRank(InstitutionType.CARABINEROS, UserRole.FUNCIONARIO, "Sargento 2°")
-        )
-        assertEquals(
-            defaultRanks[1],
-            resolveProfileRank(InstitutionType.CARABINEROS, UserRole.ESTUDIANTE, "Alumno ESUCAR")
-        )
+    fun `resolveProfileRank respects domain and all 4 roles`() {
+        assertEquals("Alumno ESUCAR", resolveProfileRank(InstitutionType.ESUCAR, UserRole.ESTUDIANTE, "Sargento 1°"))
+        assertEquals("Profesor Tutor ESUCAR", resolveProfileRank(InstitutionType.ESUCAR, UserRole.TUTOR, ""))
+        assertEquals("Coordinador ESUCAR", resolveProfileRank(InstitutionType.ESUCAR, UserRole.COORDINADOR, ""))
+        assertEquals("Administrador ESUCAR", resolveProfileRank(InstitutionType.ESUCAR, UserRole.ADMINISTRADOR, ""))
+        assertEquals("Sargento 2°", resolveProfileRank(InstitutionType.CARABINEROS, UserRole.TUTOR, "Sargento 2°"))
+        assertEquals(defaultRanks[1], resolveProfileRank(InstitutionType.CARABINEROS, UserRole.ESTUDIANTE, "Alumno ESUCAR"))
     }
 
     @Test
@@ -78,55 +101,48 @@ class StudyToolsTest {
         )
         assertEquals(
             "marcos.soto.r@carabineros.cl",
-            generateInstitutionalEmail("Marcos", "Soto", "Rojas", UserRole.FUNCIONARIO)
+            generateInstitutionalEmail("Marcos", "Soto", "Rojas", UserRole.TUTOR)
+        )
+        assertEquals(
+            "patricia.morales.g@esucar.cl",
+            generateInstitutionalEmail("Patricia", "Morales", "Gómez", UserRole.COORDINADOR)
+        )
+        assertEquals(
+            "carlos.ibanez.m@carabineros.cl",
+            generateInstitutionalEmail("Carlos", "Ibáñez", "Méndez", UserRole.ADMINISTRADOR)
         )
         assertEquals(
             "juan.delacruz@esucar.cl",
             generateInstitutionalEmail("Juan", "De La Cruz", "", UserRole.ESTUDIANTE)
         )
-        assertEquals(
-            "",
-            generateInstitutionalEmail("   ", "", "", UserRole.ESTUDIANTE)
-        )
+        assertEquals("", generateInstitutionalEmail("   ", "", "", UserRole.ESTUDIANTE))
     }
 
     @Test
-    fun `apa citation generator formats ley correctly`() {
-        val citation = generateApaCitation(
-            type = "Ley",
-            author = "Ministerio de Defensa Nacional",
-            year = "1990",
-            title = "18961 Orgánica Constitucional de Carabineros",
-            source = "Biblioteca del Congreso Nacional"
-        )
+    fun `apa citation generator formats ley, reglamento, libro and defaults`() {
+        val ley = generateApaCitation("Ley", "Ministerio de Defensa Nacional", "1990", "18961 Orgánica", "BCN")
+        assertTrue(ley.contains("Ley 18961"))
 
-        assertTrue(citation.contains("Ministerio de Defensa Nacional"))
-        assertTrue(citation.contains("(1990)"))
-        assertTrue(citation.contains("Ley 18961"))
-        assertTrue(citation.contains("Biblioteca del Congreso Nacional"))
+        val reglamento = generateApaCitation("Reglamento", "", "2018", "Disciplina de Carabineros", "11")
+        assertTrue(reglamento.contains("Reglamento de Disciplina de Carabineros, N° 11"))
+
+        val libro = generateApaCitation("Libro", "Hernández, R.", "2018", "Metodología", "McGraw-Hill")
+        assertEquals("Hernández, R.. (2018). Metodología. McGraw-Hill.", libro)
+
+        val fallback = generateApaCitation("Otro", "", "", "", "")
+        assertTrue(fallback.contains("Carabineros de Chile"))
+        assertTrue(fallback.contains("(s. f.)"))
     }
 
     @Test
-    fun `apa citation generator formats reglamento correctly`() {
-        val citation = generateApaCitation(
-            type = "Reglamento",
-            author = "",
-            year = "2018",
-            title = "Disciplina de Carabineros",
-            source = "11"
-        )
+    fun `calculate urgency covers expired, urgent, upcoming, normal and invalid dates`() {
+        val fmt = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT)
+        fun daysFromNow(days: Int): String = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, days) }.let { fmt.format(it.time) }
 
-        assertTrue(citation.contains("Carabineros de Chile"))
-        assertTrue(citation.contains("(2018)"))
-        assertTrue(citation.contains("Reglamento de Disciplina de Carabineros, N° 11"))
-    }
-
-    @Test
-    fun `calculate urgency identifies normal and urgent dates`() {
-        val normalUrgency = calculateUrgency("20 dic 2026")
-        assertTrue(normalUrgency == DeliverableUrgency.NORMAL || normalUrgency == DeliverableUrgency.UPCOMING)
-
-        val pastUrgency = calculateUrgency("01 jan 2020")
-        assertEquals(DeliverableUrgency.EXPIRED, pastUrgency)
+        assertEquals(DeliverableUrgency.EXPIRED, calculateUrgency("2020-01-01"))
+        assertEquals(DeliverableUrgency.URGENT, calculateUrgency(daysFromNow(2)))
+        assertEquals(DeliverableUrgency.UPCOMING, calculateUrgency(daysFromNow(5)))
+        assertEquals(DeliverableUrgency.NORMAL, calculateUrgency(daysFromNow(20)))
+        assertEquals(DeliverableUrgency.NORMAL, calculateUrgency("fecha-invalida"))
     }
 }

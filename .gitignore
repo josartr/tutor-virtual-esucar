@@ -4,3 +4,9 @@ build/
 local.properties
 .idea/
 *.iml
+.kotlin/
+backend/**/target/
+backend/**/__pycache__/
+backend/**/.venv/
+backend/**/node_modules/
+

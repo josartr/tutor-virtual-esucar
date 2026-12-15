@@ -24,12 +24,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cl.esucar.tutorvirtual.domain.model.Deliverable
 import cl.esucar.tutorvirtual.domain.model.DeliverableStatus
+import cl.esucar.tutorvirtual.domain.model.DeliverableUiItem
 import cl.esucar.tutorvirtual.ui.components.DeliverableCardItem
 import cl.esucar.tutorvirtual.ui.theme.InstitutionalColors
 
 @Composable
 fun DeliverablesScreen(
-    deliverables: List<Deliverable>,
+    deliverableItems: List<DeliverableUiItem>,
+    allowedStatuses: List<DeliverableStatus>,
     onAddClick: () -> Unit,
     onEditClick: (Deliverable) -> Unit,
     onDeleteClick: (Deliverable) -> Unit,
@@ -51,12 +53,14 @@ fun DeliverablesScreen(
             }
         }
 
-        items(deliverables, key = { it.id }) { item ->
+        items(deliverableItems, key = { it.deliverable.id }) { uiItem ->
             DeliverableCardItem(
-                item = item,
-                onStatusSelected = { status -> onStatusSelected(item.id, status) },
-                onEdit = { onEditClick(item) },
-                onDelete = { onDeleteClick(item) }
+                item = uiItem.deliverable,
+                urgency = uiItem.urgency,
+                allowedStatuses = allowedStatuses,
+                onStatusSelected = { status -> onStatusSelected(uiItem.deliverable.id, status) },
+                onEdit = { onEditClick(uiItem.deliverable) },
+                onDelete = { onDeleteClick(uiItem.deliverable) }
             )
         }
 

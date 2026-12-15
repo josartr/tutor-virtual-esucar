@@ -8,9 +8,63 @@ enum class InstitutionType(val label: String) {
     CARABINEROS("Carabineros de Chile")
 }
 
-enum class UserRole(val label: String) {
-    ESTUDIANTE("Estudiante"),
-    FUNCIONARIO("Funcionario")
+enum class UserRole(
+    val label: String,
+    val privilegeSummary: String,
+    val canApproveDeliverables: Boolean,
+    val canManageFaqs: Boolean,
+    val canManageUsers: Boolean,
+    val defaultDomain: String
+) {
+    ESTUDIANTE(
+        label = "Estudiante",
+        privilegeSummary = "Gestiona avances, hitos propios y herramientas de estudio",
+        canApproveDeliverables = false,
+        canManageFaqs = false,
+        canManageUsers = false,
+        defaultDomain = "esucar.cl"
+    ),
+    TUTOR(
+        label = "Profesor Tutor",
+        privilegeSummary = "Evalúa y aprueba hitos académicos de trabajos de título",
+        canApproveDeliverables = true,
+        canManageFaqs = false,
+        canManageUsers = false,
+        defaultDomain = "carabineros.cl"
+    ),
+    COORDINADOR(
+        label = "Coordinador",
+        privilegeSummary = "Aprueba hitos y publica nuevas preguntas frecuentes (FAQ)",
+        canApproveDeliverables = true,
+        canManageFaqs = true,
+        canManageUsers = false,
+        defaultDomain = "esucar.cl"
+    ),
+    ADMINISTRADOR(
+        label = "Administrador",
+        privilegeSummary = "Acceso total: usuarios, roles, FAQs y aprobación de hitos",
+        canApproveDeliverables = true,
+        canManageFaqs = true,
+        canManageUsers = true,
+        defaultDomain = "carabineros.cl"
+    );
+
+    fun allowedDeliverableStatuses(): List<DeliverableStatus> =
+        if (canApproveDeliverables) {
+            DeliverableStatus.entries
+        } else {
+            listOf(DeliverableStatus.TODO, DeliverableStatus.IN_PROGRESS, DeliverableStatus.SUBMITTED)
+        }
+
+    companion object {
+        fun fromStoredValue(raw: String?): UserRole = when (raw?.trim()?.uppercase(Locale.ROOT)) {
+            "ESTUDIANTE" -> ESTUDIANTE
+            "TUTOR", "FUNCIONARIO" -> TUTOR
+            "COORDINADOR" -> COORDINADOR
+            "ADMINISTRADOR" -> ADMINISTRADOR
+            else -> ESTUDIANTE
+        }
+    }
 }
 
 data class UserProfile(
@@ -35,6 +89,16 @@ sealed interface AuthResult {
     data object InvalidRegistration : AuthResult
     data object PersistenceError : AuthResult
 }
+
+sealed interface PasswordRecoveryResult {
+    data object Success : PasswordRecoveryResult
+    data object UserNotFound : PasswordRecoveryResult
+    data object InvalidCode : PasswordRecoveryResult
+    data object WeakPassword : PasswordRecoveryResult
+    data object PersistenceError : PasswordRecoveryResult
+}
+
+const val INSTITUTIONAL_RECOVERY_CODE = "ESUCAR-2026"
 
 val defaultRanks = listOf(
     "Alumno ESUCAR",
@@ -90,8 +154,11 @@ fun resolveProfileRank(
             clean
         }
     }
-    InstitutionType.ESUCAR -> {
-        if (userRole == UserRole.FUNCIONARIO) "Funcionario ESUCAR" else "Alumno ESUCAR"
+    InstitutionType.ESUCAR -> when (userRole) {
+        UserRole.ESTUDIANTE -> "Alumno ESUCAR"
+        UserRole.TUTOR -> "Profesor Tutor ESUCAR"
+        UserRole.COORDINADOR -> "Coordinador ESUCAR"
+        UserRole.ADMINISTRADOR -> "Administrador ESUCAR"
     }
 }
 
@@ -132,9 +199,5 @@ fun generateInstitutionalEmail(
         }
     }
     if (localParts.isEmpty()) return ""
-    val domain = when (userRole) {
-        UserRole.ESTUDIANTE -> "esucar.cl"
-        UserRole.FUNCIONARIO -> "carabineros.cl"
-    }
-    return "${localParts.joinToString(".")}@$domain"
+    return "${localParts.joinToString(".")}@${userRole.defaultDomain}"
 }

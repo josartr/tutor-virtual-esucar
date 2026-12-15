@@ -102,7 +102,8 @@ fun LoginScreen(
     onToggleConfirmPasswordVisibility: () -> Unit,
     onTopicChanged: (String) -> Unit,
     onSubmit: () -> Unit,
-    onQuickDemoLogin: () -> Unit
+    onOpenRecoveryDialog: () -> Unit = {},
+    onQuickDemoLogin: (UserRole) -> Unit
 ) {
     var rankExpanded by remember { mutableStateOf(false) }
     var tutorExpanded by remember { mutableStateOf(false) }
@@ -219,62 +220,73 @@ fun LoginScreen(
                         if (state.registrationMode) {
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(
-                                    "¿Ingresas como estudiante o funcionario?",
+                                    "Selecciona tu perfil / rol institucional (4 roles):",
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,
                                     color = InstitutionalColors.GreenDark
                                 )
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    listOf(
-                                        Triple(UserRole.ESTUDIANTE, Icons.Default.School, "@esucar.cl"),
-                                        Triple(UserRole.FUNCIONARIO, Icons.Default.Badge, "@carabineros.cl")
-                                    ).forEach { (roleOption, icon, roleDomain) ->
-                                        val selected = state.userRole == roleOption
-                                        Surface(
-                                            shape = RoundedCornerShape(12.dp),
-                                            color = if (selected) InstitutionalColors.GreenSoft else InstitutionalColors.Background,
-                                            border = BorderStroke(
-                                                if (selected) 1.5.dp else 1.dp,
-                                                if (selected) InstitutionalColors.Green else InstitutionalColors.Border
-                                            ),
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .clickable { onUserRoleSelected(roleOption) }
-                                        ) {
-                                            Column(
-                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
-                                                horizontalAlignment = Alignment.CenterHorizontally
+                                state.availableRoles.chunked(2).forEach { rowRoles ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        rowRoles.forEach { roleOption ->
+                                            val selected = state.userRole == roleOption
+                                            val icon = when (roleOption) {
+                                                UserRole.ESTUDIANTE -> Icons.Default.School
+                                                UserRole.TUTOR -> Icons.Default.SupervisedUserCircle
+                                                UserRole.COORDINADOR -> Icons.Default.Badge
+                                                UserRole.ADMINISTRADOR -> Icons.Default.Security
+                                            }
+                                            Surface(
+                                                shape = RoundedCornerShape(12.dp),
+                                                color = if (selected) InstitutionalColors.GreenSoft else InstitutionalColors.Background,
+                                                border = BorderStroke(
+                                                    if (selected) 1.5.dp else 1.dp,
+                                                    if (selected) InstitutionalColors.Green else InstitutionalColors.Border
+                                                ),
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .clickable { onUserRoleSelected(roleOption) }
                                             ) {
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.Center
+                                                Column(
+                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                                                    horizontalAlignment = Alignment.CenterHorizontally
                                                 ) {
-                                                    Icon(
-                                                        icon,
-                                                        contentDescription = null,
-                                                        tint = if (selected) InstitutionalColors.GreenDark else InstitutionalColors.MutedText,
-                                                        modifier = Modifier.size(16.dp)
-                                                    )
-                                                    Spacer(Modifier.width(5.dp))
+                                                    Row(
+                                                        verticalAlignment = Alignment.CenterVertically,
+                                                        horizontalArrangement = Arrangement.Center
+                                                    ) {
+                                                        Icon(
+                                                            icon,
+                                                            contentDescription = null,
+                                                            tint = if (selected) InstitutionalColors.GreenDark else InstitutionalColors.MutedText,
+                                                            modifier = Modifier.size(15.dp)
+                                                        )
+                                                        Spacer(Modifier.width(4.dp))
+                                                        Text(
+                                                            roleOption.label,
+                                                            fontSize = 12.sp,
+                                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                                            color = if (selected) InstitutionalColors.GreenDark else InstitutionalColors.Graphite,
+                                                            maxLines = 1
+                                                        )
+                                                    }
                                                     Text(
-                                                        roleOption.label,
-                                                        fontSize = 13.sp,
-                                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                                        color = if (selected) InstitutionalColors.GreenDark else InstitutionalColors.Graphite
+                                                        "@${roleOption.defaultDomain}",
+                                                        fontSize = 10.sp,
+                                                        color = if (selected) InstitutionalColors.Green else InstitutionalColors.MutedText
                                                     )
                                                 }
-                                                Text(
-                                                    roleDomain,
-                                                    fontSize = 10.sp,
-                                                    color = if (selected) InstitutionalColors.Green else InstitutionalColors.MutedText
-                                                )
                                             }
                                         }
                                     }
                                 }
+                                Text(
+                                    "Privilegio: ${state.userRole.privilegeSummary}",
+                                    fontSize = 11.sp,
+                                    color = InstitutionalColors.MutedText
+                                )
                             }
 
                             AnimatedVisibility(visible = state.isCarabinerosDomain) {
@@ -363,10 +375,8 @@ fun LoginScreen(
                                 Text(
                                     if (!state.registrationMode) {
                                         "usuario@esucar.cl o @carabineros.cl"
-                                    } else if (state.userRole == UserRole.FUNCIONARIO) {
-                                        "nombre.apellido@carabineros.cl"
                                     } else {
-                                        "nombre.apellido@esucar.cl"
+                                        "nombre.apellido@${state.userRole.defaultDomain}"
                                     }
                                 )
                             },
@@ -390,7 +400,14 @@ fun LoginScreen(
                                             )
                                         }
                                     }
-                                    if (state.validEmail) {
+                                    if (state.submitted && !state.validEmail) {
+                                        Icon(
+                                            Icons.Default.ErrorOutline,
+                                            contentDescription = "Correo inválido",
+                                            tint = MaterialTheme.colorScheme.error,
+                                            modifier = Modifier.padding(end = 10.dp)
+                                        )
+                                    } else if (state.validEmail) {
                                         Icon(
                                             Icons.Default.CheckCircle,
                                             contentDescription = "Dominio válido",
@@ -639,6 +656,20 @@ fun LoginScreen(
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
+
+                        if (!state.registrationMode) {
+                            androidx.compose.material3.TextButton(
+                                onClick = onOpenRecoveryDialog,
+                                modifier = Modifier.align(Alignment.CenterHorizontally)
+                            ) {
+                                Text(
+                                    "¿Olvidaste tu contraseña? Recuperar acceso",
+                                    fontSize = 12.sp,
+                                    color = InstitutionalColors.Navy,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -647,21 +678,31 @@ fun LoginScreen(
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    OutlinedButton(
-                        onClick = onQuickDemoLogin,
-                        enabled = !state.isLoading,
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, InstitutionalColors.Border),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = InstitutionalColors.Navy),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(46.dp)
+                    Text(
+                        "Acceso rápido Demo por Rol (evaluación de privilegios):",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = InstitutionalColors.MutedText
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Icon(Icons.Default.VerifiedUser, null, modifier = Modifier.size(17.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("Vista previa rápida (Modo Demo)", fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        UserRole.entries.forEach { role ->
+                            OutlinedButton(
+                                onClick = { onQuickDemoLogin(role) },
+                                enabled = !state.isLoading,
+                                shape = RoundedCornerShape(10.dp),
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
+                                border = BorderStroke(1.dp, InstitutionalColors.Border),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = InstitutionalColors.Navy),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text(role.label.substringBefore(" "), fontSize = 11.sp, maxLines = 1)
+                            }
+                        }
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -675,7 +716,7 @@ fun LoginScreen(
                         )
                         Spacer(Modifier.width(5.dp))
                         Text(
-                            "Acceso seguro · Base de datos local cifrada PBKDF2",
+                            "Acceso seguro · Microservicios + SQLite PBKDF2",
                             fontSize = 11.sp,
                             color = InstitutionalColors.MutedText
                         )

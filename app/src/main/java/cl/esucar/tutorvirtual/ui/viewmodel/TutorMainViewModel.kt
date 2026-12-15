@@ -4,21 +4,30 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.esucar.tutorvirtual.domain.model.Deliverable
 import cl.esucar.tutorvirtual.domain.model.DeliverableStatus
+import cl.esucar.tutorvirtual.domain.model.DeliverableUiItem
+import cl.esucar.tutorvirtual.domain.model.ExternalArticle
+import cl.esucar.tutorvirtual.domain.model.Faq
 import cl.esucar.tutorvirtual.domain.model.PomodoroMode
 import cl.esucar.tutorvirtual.domain.model.ProjectTopic
 import cl.esucar.tutorvirtual.domain.model.RadioPlaybackState
+import cl.esucar.tutorvirtual.domain.model.StageEvidence
 import cl.esucar.tutorvirtual.domain.model.UserProfile
 import cl.esucar.tutorvirtual.domain.model.UserRole
 import cl.esucar.tutorvirtual.domain.model.buildFullName
+import cl.esucar.tutorvirtual.domain.model.calculateUrgency
 import cl.esucar.tutorvirtual.domain.model.defaultEsucarTutors
 import cl.esucar.tutorvirtual.domain.model.defaultRanks
+import cl.esucar.tutorvirtual.domain.model.demoFaqs
 import cl.esucar.tutorvirtual.domain.model.demoStages
 import cl.esucar.tutorvirtual.domain.model.institutionForEmail
 import cl.esucar.tutorvirtual.domain.model.resolveProfileRank
 import cl.esucar.tutorvirtual.domain.repository.AcademicRepository
 import cl.esucar.tutorvirtual.domain.repository.AuthRepository
+import cl.esucar.tutorvirtual.domain.repository.ExternalResearchRepository
 import cl.esucar.tutorvirtual.domain.repository.RadioPlayerGateway
 import cl.esucar.tutorvirtual.domain.usecase.CalculateProgressUseCase
+import cl.esucar.tutorvirtual.ui.state.FaqEditorUiState
+import cl.esucar.tutorvirtual.ui.state.FaqUiState
 import cl.esucar.tutorvirtual.ui.state.MainUiEvent
 import cl.esucar.tutorvirtual.ui.state.MainUiState
 import cl.esucar.tutorvirtual.ui.state.ProfileEditorUiState
@@ -47,6 +56,9 @@ class TutorMainViewModel(
     private val academicRepository: AcademicRepository,
     private val radioPlayerGateway: RadioPlayerGateway,
     private val calculateProgressUseCase: CalculateProgressUseCase,
+    private val externalResearchRepository: ExternalResearchRepository = object : ExternalResearchRepository {
+        override suspend fun searchArticles(query: String): Result<List<ExternalArticle>> = Result.success(emptyList())
+    },
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val customScope: CoroutineScope? = null
 ) : ViewModel() {
@@ -54,21 +66,10 @@ class TutorMainViewModel(
     private val activeScope: CoroutineScope
         get() = customScope ?: viewModelScope
 
-    private val initialProfile = authRepository.currentProfile.value
-    private val initialDeliverables = academicRepository.loadDeliverables()
-    private val initialChecklist = academicRepository.loadChecklist()
-    private val initialNotes = academicRepository.loadStageNotes()
-    private val initialTopics = loadOrSeedProjectTopics(initialProfile.researchTopic)
-
     private val _uiState = MutableStateFlow(
         MainUiState(
-            userProfile = initialProfile,
+            userProfile = authRepository.currentProfile.value,
             stages = demoStages,
-            deliverables = initialDeliverables,
-            checklist = initialChecklist,
-            stageNotes = initialNotes,
-            projectTopics = initialTopics,
-            progressSummary = calculateProgressUseCase(initialDeliverables, demoStages, initialChecklist),
             radioState = radioPlayerGateway.radioState.value,
             radioError = radioPlayerGateway.radioError.value,
             radioVolume = radioPlayerGateway.radioVolume.value
@@ -84,16 +85,60 @@ class TutorMainViewModel(
     private var lastNonZeroVolume: Float = 0.85f
 
     init {
+        loadInitialAcademicData()
         observeUserProfile()
         observeRadioGateway()
     }
+
+    private fun loadInitialAcademicData() {
+        activeScope.launch {
+            val loaded = withContext(ioDispatcher) {
+                val deliverables = academicRepository.loadDeliverables()
+                val checklist = academicRepository.loadChecklist()
+                val notes = academicRepository.loadStageNotes()
+                val evidences = academicRepository.loadStageEvidences()
+                val topics = loadOrSeedProjectTopics(authRepository.currentProfile.value.researchTopic)
+                val faqs = academicRepository.loadFaqs().ifEmpty { demoFaqs }
+                InitialAcademicBundle(deliverables, checklist, notes, evidences, topics, faqs)
+            }
+            _uiState.update { current ->
+                current.copy(
+                    deliverables = loaded.deliverables,
+                    deliverableItems = mapDeliverablesToUiItems(loaded.deliverables),
+                    checklist = loaded.checklist,
+                    stageNotes = loaded.notes,
+                    stageEvidences = loaded.evidences,
+                    projectTopics = loaded.topics,
+                    faq = FaqUiState(
+                        query = current.faq.query,
+                        selectedCategory = current.faq.selectedCategory,
+                        allFaqs = loaded.faqs
+                    ),
+                    progressSummary = calculateProgressUseCase(loaded.deliverables, current.stages, loaded.checklist)
+                )
+            }
+        }
+    }
+
+    private data class InitialAcademicBundle(
+        val deliverables: List<Deliverable>,
+        val checklist: Map<String, Set<Int>>,
+        val notes: Map<String, String>,
+        val evidences: Map<String, StageEvidence>,
+        val topics: List<ProjectTopic>,
+        val faqs: List<Faq>
+    )
 
     private fun observeUserProfile() {
         authRepository.currentProfile
             .onEach { profile ->
                 _uiState.update { it.copy(userProfile = profile) }
                 if (profile.isLoggedIn) {
-                    seedInitialTopicIfNeeded(profile.researchTopic)
+                    activeScope.launch {
+                        withContext(ioDispatcher) {
+                            seedInitialTopicIfNeeded(profile.researchTopic)
+                        }
+                    }
                 }
             }
             .launchIn(activeScope)
@@ -139,7 +184,7 @@ class TutorMainViewModel(
         activeScope.launch {
             _uiState.update { it.copy(isLoading = true, loadingMessage = loadingMessage) }
             try {
-                delay(260L)
+                delay(150L)
                 _events.emit(MainUiEvent.OpenExternalUrl(url))
             } finally {
                 _uiState.update { it.copy(isLoading = false) }
@@ -247,7 +292,6 @@ class TutorMainViewModel(
         activeScope.launch {
             _uiState.update { it.copy(isLoading = true, loadingMessage = "Guardando cambios del perfil...") }
             withContext(ioDispatcher) {
-                delay(200L)
                 authRepository.saveUserProfile(updatedProfile)
             }
             _uiState.update {
@@ -264,15 +308,49 @@ class TutorMainViewModel(
     fun logoutUser() {
         stopRadio()
         pausePomodoro()
-        authRepository.clearSession()
-        _uiState.update {
-            it.copy(
-                userProfile = UserProfile(isLoggedIn = false),
-                profileEditor = it.profileEditor.copy(isOpen = false)
-            )
+        activeScope.launch {
+            withContext(ioDispatcher) {
+                authRepository.clearSession()
+            }
+            _uiState.update {
+                it.copy(
+                    userProfile = UserProfile(isLoggedIn = false),
+                    profileEditor = it.profileEditor.copy(isOpen = false),
+                    adminUsers = it.adminUsers.copy(isOpen = false)
+                )
+            }
+            _events.emit(MainUiEvent.LoggedOut)
+        }
+    }
+
+    // --- Privilegio ADMINISTRADOR: Gestión de usuarios y roles ---
+
+    fun openAdminUsersDialog() {
+        if (!_uiState.value.userProfile.userRole.canManageUsers) {
+            showToast("Solo el rol Administrador puede gestionar usuarios.")
+            return
         }
         activeScope.launch {
-            _events.emit(MainUiEvent.LoggedOut)
+            val users = withContext(ioDispatcher) { authRepository.listRegisteredUsers() }
+            _uiState.update {
+                it.copy(adminUsers = it.adminUsers.copy(isOpen = true, users = users))
+            }
+        }
+    }
+
+    fun dismissAdminUsersDialog() {
+        _uiState.update { it.copy(adminUsers = it.adminUsers.copy(isOpen = false)) }
+    }
+
+    fun updateManagedUserRole(email: String, newRole: UserRole) {
+        if (!_uiState.value.userProfile.userRole.canManageUsers) return
+        activeScope.launch {
+            val users = withContext(ioDispatcher) {
+                authRepository.updateUserRole(email, newRole)
+                authRepository.listRegisteredUsers()
+            }
+            _uiState.update { it.copy(adminUsers = it.adminUsers.copy(users = users)) }
+            _events.emit(MainUiEvent.ShowToast("Rol actualizado a ${newRole.label}"))
         }
     }
 
@@ -313,21 +391,24 @@ class TutorMainViewModel(
             title = clean,
             createdAt = formatTopicTimestamp()
         )
-        academicRepository.addProjectTopic(topic)
-        val updatedTopics = academicRepository.loadProjectTopics()
-
-        var updatedProfile = _uiState.value.userProfile
-        if (updatedProfile.researchTopic.isBlank()) {
-            updatedProfile = updatedProfile.copy(researchTopic = clean)
-            authRepository.saveUserProfile(updatedProfile)
-        }
-
-        _uiState.update {
-            it.copy(
-                projectTopics = updatedTopics,
-                userProfile = updatedProfile,
-                topicRegistry = it.topicRegistry.copy(isAddDialogOpen = false, newTopicText = "", submitted = false)
-            )
+        activeScope.launch {
+            val (updatedTopics, updatedProfile) = withContext(ioDispatcher) {
+                academicRepository.addProjectTopic(topic)
+                val topics = academicRepository.loadProjectTopics()
+                var profile = _uiState.value.userProfile
+                if (profile.researchTopic.isBlank()) {
+                    profile = profile.copy(researchTopic = clean)
+                    authRepository.saveUserProfile(profile)
+                }
+                topics to profile
+            }
+            _uiState.update {
+                it.copy(
+                    projectTopics = updatedTopics,
+                    userProfile = updatedProfile,
+                    topicRegistry = it.topicRegistry.copy(isAddDialogOpen = false, newTopicText = "", submitted = false)
+                )
+            }
         }
     }
 
@@ -345,22 +426,25 @@ class TutorMainViewModel(
 
     fun confirmDeleteTopic() {
         val target = _uiState.value.topicRegistry.deletingTopic ?: return
-        academicRepository.deleteProjectTopic(target.id)
-        val updatedTopics = academicRepository.loadProjectTopics()
-        val nextTopic = updatedTopics.firstOrNull()?.title.orEmpty()
-
-        var updatedProfile = _uiState.value.userProfile
-        if (updatedProfile.researchTopic != nextTopic) {
-            updatedProfile = updatedProfile.copy(researchTopic = nextTopic)
-            authRepository.saveUserProfile(updatedProfile)
-        }
-
-        _uiState.update {
-            it.copy(
-                projectTopics = updatedTopics,
-                userProfile = updatedProfile,
-                topicRegistry = it.topicRegistry.copy(deletingTopic = null)
-            )
+        activeScope.launch {
+            val (updatedTopics, updatedProfile) = withContext(ioDispatcher) {
+                academicRepository.deleteProjectTopic(target.id)
+                val topics = academicRepository.loadProjectTopics()
+                val nextTopic = topics.firstOrNull()?.title.orEmpty()
+                var profile = _uiState.value.userProfile
+                if (profile.researchTopic != nextTopic) {
+                    profile = profile.copy(researchTopic = nextTopic)
+                    authRepository.saveUserProfile(profile)
+                }
+                topics to profile
+            }
+            _uiState.update {
+                it.copy(
+                    projectTopics = updatedTopics,
+                    userProfile = updatedProfile,
+                    topicRegistry = it.topicRegistry.copy(deletingTopic = null)
+                )
+            }
         }
     }
 
@@ -454,6 +538,10 @@ class TutorMainViewModel(
     }
 
     fun updateDeliverableStatus(id: String, status: DeliverableStatus) {
+        if (status == DeliverableStatus.APPROVED && !_uiState.value.userProfile.userRole.canApproveDeliverables) {
+            showToast("Solo Tutores, Coordinadores o Administradores pueden aprobar hitos.")
+            return
+        }
         val updated = _uiState.value.deliverables.map {
             if (it.id == id) it.copy(status = status) else it
         }
@@ -481,7 +569,7 @@ class TutorMainViewModel(
         }
     }
 
-    // --- Etapas, Checklist y Bitácora ---
+    // --- Etapas, Checklist, Bitácora y Evidencias (MVVM estricto) ---
 
     fun setChecklistItem(stageId: String, index: Int, completed: Boolean) {
         val current = _uiState.value.checklist.toMutableMap()
@@ -489,23 +577,59 @@ class TutorMainViewModel(
         if (completed) items.add(index) else items.remove(index)
         current[stageId] = items.toSet()
 
-        academicRepository.saveChecklist(current)
         _uiState.update {
             it.copy(
                 checklist = current,
                 progressSummary = calculateProgressUseCase(it.deliverables, it.stages, current)
             )
         }
+        activeScope.launch {
+            withContext(ioDispatcher) {
+                academicRepository.saveChecklist(current)
+            }
+        }
     }
 
     fun saveStageNote(stageId: String, note: String) {
         val updated = _uiState.value.stageNotes.toMutableMap()
         updated[stageId] = note
-        academicRepository.saveStageNote(stageId, note)
         _uiState.update { it.copy(stageNotes = updated) }
+        activeScope.launch {
+            withContext(ioDispatcher) {
+                academicRepository.saveStageNote(stageId, note)
+            }
+        }
     }
 
-    // --- Herramientas de Estudio: Pomodoro & APA 7 ---
+    fun onStagePhotoSaved(stageId: String, photoPath: String) {
+        val existing = _uiState.value.stageEvidences[stageId] ?: StageEvidence(stageId)
+        val updatedEvidence = existing.copy(photoPath = photoPath)
+        _uiState.update {
+            it.copy(stageEvidences = it.stageEvidences + (stageId to updatedEvidence))
+        }
+        activeScope.launch {
+            withContext(ioDispatcher) {
+                academicRepository.saveStageEvidence(updatedEvidence)
+            }
+            _events.emit(MainUiEvent.ShowToast("Evidencia fotográfica guardada"))
+        }
+    }
+
+    fun onStageDocumentAttached(stageId: String, documentName: String) {
+        val existing = _uiState.value.stageEvidences[stageId] ?: StageEvidence(stageId)
+        val updatedEvidence = existing.copy(documentName = documentName)
+        _uiState.update {
+            it.copy(stageEvidences = it.stageEvidences + (stageId to updatedEvidence))
+        }
+        activeScope.launch {
+            withContext(ioDispatcher) {
+                academicRepository.saveStageEvidence(updatedEvidence)
+            }
+            _events.emit(MainUiEvent.ShowToast("Documento adjuntado: $documentName"))
+        }
+    }
+
+    // --- Herramientas de Estudio: Pomodoro, APA 7 & API Externa Crossref ---
 
     fun startPomodoro() {
         if (_uiState.value.pomodoro.isRunning) return
@@ -581,7 +705,76 @@ class TutorMainViewModel(
         }
     }
 
-    // --- Preguntas Frecuentes (FAQ) ---
+    fun onExternalSearchQueryChanged(query: String) {
+        _uiState.update {
+            it.copy(externalSearch = it.externalSearch.copy(query = query, errorMessage = null))
+        }
+    }
+
+    fun searchExternalArticles() {
+        val query = _uiState.value.externalSearch.query.trim()
+        if (query.length < 2) {
+            _uiState.update {
+                it.copy(externalSearch = it.externalSearch.copy(errorMessage = "Ingresa al menos 2 caracteres para buscar."))
+            }
+            return
+        }
+        activeScope.launch {
+            _uiState.update {
+                it.copy(
+                    externalSearch = it.externalSearch.copy(
+                        isSearching = true,
+                        errorMessage = null
+                    )
+                )
+            }
+            val result = withContext(ioDispatcher) {
+                externalResearchRepository.searchArticles(query)
+            }
+            result.fold(
+                onSuccess = { articles ->
+                    _uiState.update {
+                        it.copy(
+                            externalSearch = it.externalSearch.copy(
+                                isSearching = false,
+                                articles = articles,
+                                hasSearched = true,
+                                errorMessage = if (articles.isEmpty()) "No se encontraron publicaciones para '$query'." else null
+                            )
+                        )
+                    }
+                },
+                onFailure = {
+                    _uiState.update {
+                        it.copy(
+                            externalSearch = it.externalSearch.copy(
+                                isSearching = false,
+                                hasSearched = true,
+                                errorMessage = "No se pudo consultar la API externa Crossref. Verifica tu conexión."
+                            )
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+    fun applyExternalArticleToApa(article: ExternalArticle) {
+        _uiState.update {
+            it.copy(
+                apaGenerator = it.apaGenerator.copy(
+                    selectedType = "Libro",
+                    author = article.author,
+                    year = article.year,
+                    title = article.title,
+                    source = article.source
+                )
+            )
+        }
+        showToast("Datos cargados en el Generador APA 7")
+    }
+
+    // --- Preguntas Frecuentes (FAQ) + Privilegio COORDINADOR/ADMINISTRADOR ---
 
     fun onFaqQueryChanged(query: String) {
         _uiState.update { it.copy(faq = it.faq.copy(query = query)) }
@@ -589,6 +782,55 @@ class TutorMainViewModel(
 
     fun onFaqCategorySelected(category: String) {
         _uiState.update { it.copy(faq = it.faq.copy(selectedCategory = category)) }
+    }
+
+    fun openAddFaqDialog() {
+        if (!_uiState.value.userProfile.userRole.canManageFaqs) {
+            showToast("Solo Coordinadores o Administradores pueden agregar FAQs.")
+            return
+        }
+        _uiState.update { it.copy(faqEditor = FaqEditorUiState(isOpen = true)) }
+    }
+
+    fun dismissAddFaqDialog() {
+        _uiState.update { it.copy(faqEditor = it.faqEditor.copy(isOpen = false)) }
+    }
+
+    fun onFaqQuestionChanged(value: String) {
+        _uiState.update { it.copy(faqEditor = it.faqEditor.copy(question = value)) }
+    }
+
+    fun onFaqEditorCategorySelected(value: String) {
+        _uiState.update { it.copy(faqEditor = it.faqEditor.copy(category = value)) }
+    }
+
+    fun onFaqAnswerChanged(value: String) {
+        _uiState.update { it.copy(faqEditor = it.faqEditor.copy(answer = value)) }
+    }
+
+    fun confirmAddFaq() {
+        val editor = _uiState.value.faqEditor.copy(submitted = true)
+        _uiState.update { it.copy(faqEditor = editor) }
+        if (!editor.validQuestion || !editor.validAnswer) return
+
+        val newFaq = Faq(
+            question = editor.question.trim(),
+            category = editor.category.trim(),
+            answer = editor.answer.trim()
+        )
+        activeScope.launch {
+            val allFaqs = withContext(ioDispatcher) {
+                academicRepository.addFaq(newFaq)
+                academicRepository.loadFaqs().ifEmpty { listOf(newFaq) + _uiState.value.faq.allFaqs }
+            }
+            _uiState.update {
+                it.copy(
+                    faq = it.faq.copy(allFaqs = allFaqs),
+                    faqEditor = FaqEditorUiState(isOpen = false)
+                )
+            }
+            _events.emit(MainUiEvent.ShowToast("Pregunta frecuente publicada"))
+        }
     }
 
     // --- Radio Carabineros (delegado a RadioPlayerGateway) ---
@@ -674,13 +916,21 @@ class TutorMainViewModel(
 
     // --- Helpers internos ---
 
+    private fun mapDeliverablesToUiItems(deliverables: List<Deliverable>): List<DeliverableUiItem> =
+        deliverables.map { DeliverableUiItem(deliverable = it, urgency = calculateUrgency(it.dueDate)) }
+
     private fun persistDeliverablesAndProgress(updated: List<Deliverable>) {
-        academicRepository.saveDeliverables(updated)
         _uiState.update {
             it.copy(
                 deliverables = updated,
+                deliverableItems = mapDeliverablesToUiItems(updated),
                 progressSummary = calculateProgressUseCase(updated, it.stages, it.checklist)
             )
+        }
+        activeScope.launch {
+            withContext(ioDispatcher) {
+                academicRepository.saveDeliverables(updated)
+            }
         }
     }
 

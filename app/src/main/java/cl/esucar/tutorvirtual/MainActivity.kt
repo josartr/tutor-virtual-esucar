@@ -60,13 +60,16 @@ import androidx.work.WorkManager
 import cl.esucar.tutorvirtual.data.worker.DeadlineReminderWorker
 import cl.esucar.tutorvirtual.domain.model.InstitutionalLinks
 import cl.esucar.tutorvirtual.ui.components.AddEditDeliverableDialog
+import cl.esucar.tutorvirtual.ui.components.AddFaqDialog
 import cl.esucar.tutorvirtual.ui.components.AddTopicDialog
+import cl.esucar.tutorvirtual.ui.components.AdminUsersDialog
 import cl.esucar.tutorvirtual.ui.components.BottomNavBar
 import cl.esucar.tutorvirtual.ui.components.DeleteDeliverableDialog
 import cl.esucar.tutorvirtual.ui.components.DeleteTopicDialog
 import cl.esucar.tutorvirtual.ui.components.GlobalLoadingOverlay
 import cl.esucar.tutorvirtual.ui.components.InstitutionalBrand
 import cl.esucar.tutorvirtual.ui.components.MiniRadioBar
+import cl.esucar.tutorvirtual.ui.components.PasswordRecoveryDialog
 import cl.esucar.tutorvirtual.ui.components.ProfileDialog
 import cl.esucar.tutorvirtual.ui.screens.DashboardScreen
 import cl.esucar.tutorvirtual.ui.screens.DeliverablesScreen
@@ -76,6 +79,7 @@ import cl.esucar.tutorvirtual.ui.screens.LoginScreen
 import cl.esucar.tutorvirtual.ui.screens.NewsScreen
 import cl.esucar.tutorvirtual.ui.screens.StageDetailScreen
 import cl.esucar.tutorvirtual.ui.screens.StudyToolsScreen
+import cl.esucar.tutorvirtual.ui.state.AuthUiEvent
 import cl.esucar.tutorvirtual.ui.state.MainUiEvent
 import cl.esucar.tutorvirtual.ui.theme.InstitutionalColors
 import cl.esucar.tutorvirtual.ui.theme.InstitutionalLightColors
@@ -187,6 +191,23 @@ fun TutorAppRoot(
         }
     }
 
+    LaunchedEffect(authViewModel) {
+        authViewModel.events.collect { event ->
+            when (event) {
+                is AuthUiEvent.Authenticated -> {
+                    Toast.makeText(
+                        context,
+                        "Bienvenido, ${event.profile.userRole.label} ${event.profile.fullName}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+                is AuthUiEvent.ShowFeedback -> {
+                    Toast.makeText(context, event.message, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
     MaterialTheme(colorScheme = InstitutionalLightColors) {
         Box(modifier = Modifier.fillMaxSize()) {
             if (!mainState.userProfile.isLoggedIn) {
@@ -208,7 +229,18 @@ fun TutorAppRoot(
                     onToggleConfirmPasswordVisibility = authViewModel::onToggleConfirmPasswordVisibility,
                     onTopicChanged = authViewModel::onTopicChanged,
                     onSubmit = authViewModel::onSubmit,
-                    onQuickDemoLogin = { authViewModel.onQuickDemoLogin() }
+                    onOpenRecoveryDialog = authViewModel::openRecoveryDialog,
+                    onQuickDemoLogin = { role -> authViewModel.onQuickDemoLogin(role = role) }
+                )
+
+                PasswordRecoveryDialog(
+                    state = authState.recovery,
+                    onEmailChanged = authViewModel::onRecoveryEmailChanged,
+                    onCodeChanged = authViewModel::onRecoveryCodeChanged,
+                    onNewPasswordChanged = authViewModel::onRecoveryNewPasswordChanged,
+                    onConfirmPasswordChanged = authViewModel::onRecoveryConfirmPasswordChanged,
+                    onSubmit = authViewModel::submitPasswordRecovery,
+                    onDismiss = authViewModel::dismissRecoveryDialog
                 )
             } else {
                 val nav = rememberNavController()
@@ -272,12 +304,7 @@ fun TutorAppRoot(
                             DashboardScreen(
                                 state = mainState,
                                 onRadioClick = mainViewModel::onRadioQuickActionClicked,
-                                onRevistaClick = {
-                                    mainViewModel.openExternalUrl(
-                                        InstitutionalLinks.REVISTA_CARABINEROS,
-                                        "Abriendo Revista Carabineros..."
-                                    )
-                                },
+                                onRevistaClick = { nav.navigate("news") },
                                 onMuseoClick = {
                                     mainViewModel.openExternalUrl(
                                         InstitutionalLinks.MUSEO_CARABINEROS,
@@ -287,6 +314,7 @@ fun TutorAppRoot(
                                 onAddTopicClick = mainViewModel::openAddTopicDialog,
                                 onDeleteTopicClick = mainViewModel::requestDeleteTopic,
                                 onOpenProfileClick = mainViewModel::openProfileEditor,
+                                onOpenAdminUsersClick = mainViewModel::openAdminUsersDialog,
                                 onNavigateToGuide = { nav.navigate("guide") },
                                 onDeliverableStatusChange = mainViewModel::updateDeliverableStatus
                             )
@@ -306,11 +334,18 @@ fun TutorAppRoot(
                                 stage = stage,
                                 completedIndices = mainState.checklist[stage.id].orEmpty(),
                                 note = mainState.stageNotes[stage.id].orEmpty(),
+                                evidence = mainState.stageEvidences[stage.id],
                                 onChecklistToggle = { index, completed ->
                                     mainViewModel.setChecklistItem(stage.id, index, completed)
                                 },
                                 onNoteChanged = { note ->
                                     mainViewModel.saveStageNote(stage.id, note)
+                                },
+                                onPhotoSaved = { path ->
+                                    mainViewModel.onStagePhotoSaved(stage.id, path)
+                                },
+                                onDocumentAttached = { docName ->
+                                    mainViewModel.onStageDocumentAttached(stage.id, docName)
                                 },
                                 onPermissionDeniedMessage = mainViewModel::showToast,
                                 onBack = { nav.popBackStack() }
@@ -320,6 +355,7 @@ fun TutorAppRoot(
                             StudyToolsScreen(
                                 pomodoro = mainState.pomodoro,
                                 apaGenerator = mainState.apaGenerator,
+                                externalSearch = mainState.externalSearch,
                                 radioState = mainState.radioState,
                                 radioError = mainState.radioError,
                                 onStartPomodoro = mainViewModel::startPomodoro,
@@ -331,6 +367,9 @@ fun TutorAppRoot(
                                 onApaTitleChanged = mainViewModel::onApaTitleChanged,
                                 onApaSourceChanged = mainViewModel::onApaSourceChanged,
                                 onCopyCitation = mainViewModel::copyGeneratedApaCitation,
+                                onExternalQueryChanged = mainViewModel::onExternalSearchQueryChanged,
+                                onSearchExternalArticles = mainViewModel::searchExternalArticles,
+                                onApplyExternalArticleToApa = mainViewModel::applyExternalArticleToApa,
                                 onOpenMuseo = {
                                     mainViewModel.openExternalUrl(
                                         InstitutionalLinks.MUSEO_CARABINEROS,
@@ -343,13 +382,16 @@ fun TutorAppRoot(
                         composable("faq") {
                             FaqScreen(
                                 state = mainState.faq,
+                                canManageFaqs = mainState.userProfile.userRole.canManageFaqs,
+                                onAddFaqClick = mainViewModel::openAddFaqDialog,
                                 onQueryChanged = mainViewModel::onFaqQueryChanged,
                                 onCategorySelected = mainViewModel::onFaqCategorySelected
                             )
                         }
                         composable("deliverables") {
                             DeliverablesScreen(
-                                deliverables = mainState.deliverables,
+                                deliverableItems = mainState.deliverableItems,
+                                allowedStatuses = mainState.userProfile.userRole.allowedDeliverableStatuses(),
                                 onAddClick = mainViewModel::openAddDeliverableDialog,
                                 onEditClick = mainViewModel::openEditDeliverableDialog,
                                 onDeleteClick = mainViewModel::requestDeleteDeliverable,
@@ -409,6 +451,21 @@ fun TutorAppRoot(
                     item = mainState.deliverableEditor.deletingItem,
                     onConfirm = mainViewModel::confirmDeleteDeliverable,
                     onDismiss = mainViewModel::dismissDeleteDeliverable
+                )
+
+                AddFaqDialog(
+                    state = mainState.faqEditor,
+                    onQuestionChanged = mainViewModel::onFaqQuestionChanged,
+                    onCategorySelected = mainViewModel::onFaqEditorCategorySelected,
+                    onAnswerChanged = mainViewModel::onFaqAnswerChanged,
+                    onConfirm = mainViewModel::confirmAddFaq,
+                    onDismiss = mainViewModel::dismissAddFaqDialog
+                )
+
+                AdminUsersDialog(
+                    state = mainState.adminUsers,
+                    onRoleChanged = mainViewModel::updateManagedUserRole,
+                    onDismiss = mainViewModel::dismissAdminUsersDialog
                 )
             }
 

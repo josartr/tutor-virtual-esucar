@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.esucar.tutorvirtual.domain.model.AuthResult
 import cl.esucar.tutorvirtual.domain.model.InstitutionType
+import cl.esucar.tutorvirtual.domain.model.PasswordRecoveryResult
 import cl.esucar.tutorvirtual.domain.model.UserProfile
 import cl.esucar.tutorvirtual.domain.model.UserRole
 import cl.esucar.tutorvirtual.domain.model.buildFullName
@@ -14,6 +15,7 @@ import cl.esucar.tutorvirtual.domain.repository.AuthRepository
 import cl.esucar.tutorvirtual.ui.state.AuthScreenStatus
 import cl.esucar.tutorvirtual.ui.state.AuthUiEvent
 import cl.esucar.tutorvirtual.ui.state.AuthUiState
+import cl.esucar.tutorvirtual.ui.state.PasswordRecoveryUiState
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -99,15 +101,9 @@ class AuthViewModel(
             if (!state.registrationMode) {
                 state.copy(email = value)
             } else {
-                val nextRole = when (institutionForEmail(value)) {
-                    InstitutionType.CARABINEROS -> UserRole.FUNCIONARIO
-                    InstitutionType.ESUCAR -> UserRole.ESTUDIANTE
-                    null -> state.userRole
-                }
                 state.copy(
                     email = value,
-                    emailAutoManaged = value.isBlank(),
-                    userRole = nextRole
+                    emailAutoManaged = value.isBlank()
                 )
             }
         }
@@ -126,8 +122,7 @@ class AuthViewModel(
             if (state.registrationMode) {
                 state.copy(
                     email = nextEmail,
-                    emailAutoManaged = false,
-                    userRole = if (domain == "carabineros.cl") UserRole.FUNCIONARIO else UserRole.ESTUDIANTE
+                    emailAutoManaged = false
                 )
             } else {
                 state.copy(email = nextEmail)
@@ -153,6 +148,126 @@ class AuthViewModel(
 
     fun onTopicChanged(value: String) {
         _uiState.update { it.copy(researchTopic = value) }
+    }
+
+    // --- Recuperación de contraseña ---
+
+    fun openRecoveryDialog() {
+        _uiState.update { state ->
+            state.copy(
+                recovery = PasswordRecoveryUiState(
+                    isOpen = true,
+                    email = state.email
+                )
+            )
+        }
+    }
+
+    fun dismissRecoveryDialog() {
+        _uiState.update { it.copy(recovery = it.recovery.copy(isOpen = false)) }
+    }
+
+    fun onRecoveryEmailChanged(value: String) {
+        _uiState.update { it.copy(recovery = it.recovery.copy(email = value)) }
+    }
+
+    fun onRecoveryCodeChanged(value: String) {
+        _uiState.update { it.copy(recovery = it.recovery.copy(recoveryCode = value)) }
+    }
+
+    fun onRecoveryNewPasswordChanged(value: String) {
+        _uiState.update { it.copy(recovery = it.recovery.copy(newPassword = value)) }
+    }
+
+    fun onRecoveryConfirmPasswordChanged(value: String) {
+        _uiState.update { it.copy(recovery = it.recovery.copy(confirmPassword = value)) }
+    }
+
+    fun submitPasswordRecovery() {
+        val rec = _uiState.value.recovery.copy(
+            submitted = true,
+            feedbackMessage = null,
+            feedbackIsError = false
+        )
+        _uiState.update { it.copy(recovery = rec) }
+
+        if (!rec.validEmail || !rec.validCode || !rec.validNewPassword || !rec.passwordsMatch) {
+            return
+        }
+
+        activeScope.launch {
+            _uiState.update {
+                it.copy(
+                    status = AuthScreenStatus.LOADING,
+                    loadingMessage = "Actualizando contraseña institucional..."
+                )
+            }
+            val result = withContext(ioDispatcher) {
+                runCatching {
+                    authRepository.recoverPassword(rec.email, rec.recoveryCode, rec.newPassword)
+                }.getOrElse { PasswordRecoveryResult.PersistenceError }
+            }
+            when (result) {
+                PasswordRecoveryResult.Success -> {
+                    val msg = "Contraseña actualizada correctamente. Ya puedes iniciar sesión."
+                    _uiState.update {
+                        it.copy(
+                            status = AuthScreenStatus.IDLE,
+                            email = rec.email.trim(),
+                            password = "",
+                            feedbackMessage = msg,
+                            feedbackIsError = false,
+                            recovery = PasswordRecoveryUiState(isOpen = false)
+                        )
+                    }
+                    _events.emit(AuthUiEvent.ShowFeedback(msg, isError = false))
+                }
+                PasswordRecoveryResult.UserNotFound -> {
+                    _uiState.update {
+                        it.copy(
+                            status = AuthScreenStatus.IDLE,
+                            recovery = it.recovery.copy(
+                                feedbackMessage = "No existe una cuenta registrada con ese correo.",
+                                feedbackIsError = true
+                            )
+                        )
+                    }
+                }
+                PasswordRecoveryResult.InvalidCode -> {
+                    _uiState.update {
+                        it.copy(
+                            status = AuthScreenStatus.IDLE,
+                            recovery = it.recovery.copy(
+                                feedbackMessage = "Código institucional inválido (usa ESUCAR-2026).",
+                                feedbackIsError = true
+                            )
+                        )
+                    }
+                }
+                PasswordRecoveryResult.WeakPassword -> {
+                    _uiState.update {
+                        it.copy(
+                            status = AuthScreenStatus.IDLE,
+                            recovery = it.recovery.copy(
+                                feedbackMessage = "La nueva contraseña debe tener al menos 8 caracteres.",
+                                feedbackIsError = true
+                            )
+                        )
+                    }
+                }
+                PasswordRecoveryResult.PersistenceError -> {
+                    _uiState.update {
+                        it.copy(
+                            status = AuthScreenStatus.IDLE,
+                            recovery = it.recovery.copy(
+                                feedbackMessage = "Error al actualizar la contraseña. Intenta nuevamente.",
+                                feedbackIsError = true
+                            )
+                        )
+                    }
+                }
+            }
+        }
     }
 
     fun onSubmit() {
@@ -186,19 +301,22 @@ class AuthViewModel(
         performRegister(current, resolvedInstitution)
     }
 
-    fun onQuickDemoLogin(provider: String = "SSO Institucional (Demo)") {
+    fun onQuickDemoLogin(
+        role: UserRole = UserRole.ESTUDIANTE,
+        provider: String = "SSO Institucional (Demo)"
+    ) {
         activeScope.launch {
             _uiState.update {
                 it.copy(
                     status = AuthScreenStatus.LOADING,
-                    loadingMessage = "Preparando acceso institucional...",
+                    loadingMessage = "Preparando acceso como ${role.label}...",
                     feedbackMessage = null,
                     feedbackIsError = false
                 )
             }
             val profile = withContext(ioDispatcher) {
-                delay(280L)
-                authRepository.loginQuickSso(provider)
+                delay(120L)
+                authRepository.loginQuickSso(provider, role)
             }
             _uiState.update { it.copy(status = AuthScreenStatus.SUCCESS) }
             _events.emit(AuthUiEvent.Authenticated(profile))
@@ -220,7 +338,7 @@ class AuthViewModel(
                 )
             }
             val result = withContext(ioDispatcher) {
-                delay(250L)
+                delay(120L)
                 runCatching { authRepository.login(email, password) }
                     .getOrElse { AuthResult.PersistenceError }
             }
@@ -257,7 +375,7 @@ class AuthViewModel(
                 )
             }
             val result = withContext(ioDispatcher) {
-                delay(250L)
+                delay(120L)
                 runCatching { authRepository.registerUser(profile, state.password) }
                     .getOrElse { AuthResult.PersistenceError }
             }
@@ -341,8 +459,7 @@ class AuthViewModel(
         } else {
             val localPart = state.email.trim().substringBefore("@")
             if (localPart.isNotBlank()) {
-                val domain = if (state.userRole == UserRole.FUNCIONARIO) "carabineros.cl" else "esucar.cl"
-                state.copy(email = "$localPart@$domain")
+                state.copy(email = "$localPart@${state.userRole.defaultDomain}")
             } else {
                 state
             }

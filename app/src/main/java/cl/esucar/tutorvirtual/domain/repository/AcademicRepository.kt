@@ -1,7 +1,9 @@
 package cl.esucar.tutorvirtual.domain.repository
 
 import cl.esucar.tutorvirtual.domain.model.Deliverable
+import cl.esucar.tutorvirtual.domain.model.Faq
 import cl.esucar.tutorvirtual.domain.model.ProjectTopic
+import cl.esucar.tutorvirtual.domain.model.StageEvidence
 
 interface AcademicRepository {
     fun loadDeliverables(): List<Deliverable>
@@ -13,4 +15,8 @@ interface AcademicRepository {
     fun loadProjectTopics(): List<ProjectTopic>
     fun addProjectTopic(topic: ProjectTopic)
     fun deleteProjectTopic(id: String)
+    fun loadStageEvidences(): Map<String, StageEvidence> = emptyMap()
+    fun saveStageEvidence(evidence: StageEvidence) {}
+    fun loadFaqs(): List<Faq> = emptyList()
+    fun addFaq(faq: Faq) {}
 }
