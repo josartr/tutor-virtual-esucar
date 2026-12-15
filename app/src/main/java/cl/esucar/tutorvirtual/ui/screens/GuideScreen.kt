@@ -139,18 +139,37 @@ fun StageDetailScreen(
     stage: Stage,
     completedIndices: Set<Int>,
     note: String,
+    evidence: cl.esucar.tutorvirtual.domain.model.StageEvidence?,
     onChecklistToggle: (Int, Boolean) -> Unit,
     onNoteChanged: (String) -> Unit,
+    onPhotoSaved: (String) -> Unit,
+    onDocumentAttached: (String) -> Unit,
     onPermissionDeniedMessage: (String) -> Unit,
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
-    var bitmap by remember { mutableStateOf<Bitmap?>(null) }
-    var documentName by remember { mutableStateOf<String?>(null) }
+    val loadedBitmap = remember(evidence?.photoPath) {
+        evidence?.photoPath?.let { path ->
+            runCatching { android.graphics.BitmapFactory.decodeFile(path) }.getOrNull()
+        }
+    }
 
-    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bitmap = it }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
-        documentName = it?.lastPathSegment
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { captured: Bitmap? ->
+        if (captured != null) {
+            val file = java.io.File(context.filesDir, "evidence_${stage.id}.png")
+            runCatching {
+                java.io.FileOutputStream(file).use { out ->
+                    captured.compress(Bitmap.CompressFormat.PNG, 90, out)
+                }
+                onPhotoSaved(file.absolutePath)
+            }
+        }
+    }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val name = uri?.lastPathSegment
+        if (!name.isNullOrBlank()) {
+            onDocumentAttached(name)
+        }
     }
     val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) camera.launch(null)
@@ -248,7 +267,7 @@ fun StageDetailScreen(
                             Text("Adjuntar")
                         }
                     }
-                    bitmap?.let {
+                    loadedBitmap?.let {
                         Image(
                             it.asImageBitmap(),
                             "Evidencia",
@@ -259,7 +278,7 @@ fun StageDetailScreen(
                             contentScale = ContentScale.Crop
                         )
                     }
-                    documentName?.let { Text("Documento seleccionado: $it", color = InstitutionalColors.Navy, fontSize = 13.sp) }
+                    evidence?.documentName?.let { Text("Documento seleccionado: $it", color = InstitutionalColors.Navy, fontSize = 13.sp) }
                 }
             }
         }

@@ -5,7 +5,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
 internal const val DATABASE_NAME = "tutor_virtual.db"
-internal const val DATABASE_VERSION = 6
+internal const val DATABASE_VERSION = 7
 
 internal class TutorDatabaseHelper(context: Context) :
     SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {
@@ -82,6 +82,8 @@ internal class TutorDatabaseHelper(context: Context) :
             """.trimIndent()
         )
         createProjectTopicsTable(db)
+        createStageEvidencesTable(db)
+        createCustomFaqsTable(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -102,6 +104,8 @@ internal class TutorDatabaseHelper(context: Context) :
             }
         }
         createProjectTopicsTable(db)
+        createStageEvidencesTable(db)
+        createCustomFaqsTable(db)
     }
 
     private fun createProjectTopicsTable(db: SQLiteDatabase) {
@@ -111,6 +115,31 @@ internal class TutorDatabaseHelper(context: Context) :
                 id TEXT PRIMARY KEY NOT NULL,
                 title TEXT NOT NULL,
                 created_at TEXT NOT NULL
+            )
+            """.trimIndent()
+        )
+    }
+
+    private fun createStageEvidencesTable(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS stage_evidences (
+                stage_id TEXT PRIMARY KEY NOT NULL,
+                photo_path TEXT,
+                document_name TEXT
+            )
+            """.trimIndent()
+        )
+    }
+
+    private fun createCustomFaqsTable(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS custom_faqs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                question TEXT NOT NULL,
+                category TEXT NOT NULL,
+                answer TEXT NOT NULL
             )
             """.trimIndent()
         )

@@ -84,6 +84,25 @@ data class ProgressSummary(
     val totalChecklistItems: Int = 0
 )
 
+data class DeliverableUiItem(
+    val deliverable: Deliverable,
+    val urgency: DeliverableUrgency
+)
+
+data class StageEvidence(
+    val stageId: String,
+    val photoPath: String? = null,
+    val documentName: String? = null
+)
+
+data class ExternalArticle(
+    val title: String,
+    val author: String,
+    val year: String,
+    val source: String,
+    val doiUrl: String = ""
+)
+
 object InstitutionalLinks {
     const val REVISTA_CARABINEROS = "https://www.revistacarabineros.cl/"
     const val MUSEO_CARABINEROS = "https://www.museocarabineros.cl/web/sitio"

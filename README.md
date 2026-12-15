@@ -4,13 +4,14 @@
 
 # 🛡️ Tutor Virtual ESUCAR 🇨🇱
 ### *Escuela de Suboficiales de Carabineros de Chile "SOM Fabriciano González Urzúa"*
-**Plataforma Móvil Nativa de Acompañamiento Metodológico para Trabajos de Título**
+**Plataforma Móvil Nativa MVVM + Microservicios para Acompañamiento Metodológico de Trabajos de Título**
 
 ![Android](https://img.shields.io/badge/Android-API%2026--35-1B5E3F?style=for-the-badge&logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-1B5E3F?style=for-the-badge&logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-1B5E3F?style=for-the-badge&logo=jetpackcompose&logoColor=white)
-![Media3](https://img.shields.io/badge/Media3-ExoPlayer%20%26%20Session-1B5E3F?style=for-the-badge)
-![Offline First](https://img.shields.io/badge/SQLite-PBKDF2--SHA256-1B5E3F?style=for-the-badge&logo=sqlite&logoColor=white)
+![MVVM](https://img.shields.io/badge/Arquitectura-MVVM%20%2B%20Clean-1B5E3F?style=for-the-badge)
+![Microservicios](https://img.shields.io/badge/Backend-FastAPI%20%2B%20PostgreSQL-1B5E3F?style=for-the-badge)
+![Retrofit](https://img.shields.io/badge/Retrofit-API%20Externa%20Crossref-1B5E3F?style=for-the-badge)
 
 ---
 
@@ -21,111 +22,178 @@
 
 ## 👥 Integrantes del Equipo
 
-- 👮 **José Arturo T.**
-- 👮 **Martín Hernández**
+- 👮 **José Arturo Torres** *(Arquitectura MVVM, Backend/Microservicios, Media3, Seguridad y Pruebas)*
+- 👮 **Martín Hernández** *(Diseño UI Material 3, Pantallas, Formularios, Documentación y QA)*
 
 ---
 
 ## 📌 Descripción General
 
-**Tutor Virtual ESUCAR** es una aplicación móvil nativa en **Kotlin y Jetpack Compose** creada para orientar y acompañar a los estudiantes y funcionarios de la **Escuela de Suboficiales de Carabineros de Chile (ESUCAR)** durante la investigación y redacción de su **Trabajo de Título**.
+**Tutor Virtual ESUCAR** es una aplicación móvil nativa en **Kotlin y Jetpack Compose** construida bajo el patrón **MVVM (Model–View–ViewModel)** e integrada con **2 microservicios propios (FastAPI + PostgreSQL/SQLite)** y la **API externa pública Crossref vía Retrofit**.
 
-La plataforma combina un diseño institucional suave anti-fatiga visual con persistencia **100% offline-first en SQLite** protegida criptográficamente, herramientas académicas (APA 7, Pomodoro, bitácora y gestión de hitos) e integración multimedia en vivo con **Radio Carabineros de Chile** en segundo plano mediante **AndroidX Media3**.
-
----
-
-## ✨ Características Principales
-
-### 🔐 1. Login Unificado, Roles y Generación Automática de Correo
-- **Acceso unificado (`@esucar.cl` / `@carabineros.cl`):** Detección automática del dominio institucional sin tarjetas redundantes previas.
-- **Selector de Rol (`Estudiante` / `Funcionario`):**
-  - **Estudiante:** asigna automáticamente dominio `@esucar.cl` y rango `Alumno ESUCAR`.
-  - **Funcionario:** asigna automáticamente dominio `@carabineros.cl` y habilita el selector obligatorio de **Grado policial** (*Cabo 2°, Cabo 1°, Sargento 2°, Sargento 1°, Suboficial, Oficial Subalterno / Asesor*).
-- **Generación RFC/ASCII en tiempo real:** Al completar **Nombres**, **1er Apellido** y **2do Apellido** separados, normaliza tildes y caracteres especiales mediante Unicode `NFD` para proponer automáticamente el correo institucional (p. ej., `maria.oconnor.n@esucar.cl` o `marcos.soto.r@carabineros.cl`), manteniendo edición manual opcional.
-- **Seguridad criptográfica local:** Base de datos **SQLite (v6)** con derivación `PBKDF2WithHmacSHA256` (120.000 iteraciones, `SecureRandom` salt de 16 bytes, comparación constante `MessageDigest.isEqual` y limpieza de memoria `clearPassword()`).
-- **Superposición de carga global (`GlobalLoadingOverlay`):** Bloquea interacciones accidentales durante autenticación, guardado de perfil y conexión multimedia.
-
-### 📚 2. Registro Inmutable de Temas de Proyecto
-- Los temas de proyecto registrados en SQLite (`project_topics`) **no son modificables** por diseño (solo permiten **añadir** nuevos temas o **eliminar** con confirmación), resguardando la trazabilidad académica tanto en Inicio como en el Perfil de usuario.
-
-### 📻 3. Radio Carabineros en Vivo y Accesos Rápidos Institucionales
-- **Reproducción nativa en segundo plano (Media3):** Implementada con `RadioPlaybackService` (`MediaSessionService` + `ExoPlayer` + `WAKE_MODE_NETWORK`), manejando foco de audio y audio en vivo (`FM 98.1 / AM 820`).
-- **Notificación persistente Play/Pause:** Generada por `DefaultMediaNotificationProvider` con ícono institucional, controles en barra de notificaciones/pantalla de bloqueo y sincronización bidireccional mediante `MediaController`.
-- **Barra multimedia personalizada (`MiniRadioBar`):** Permanece visible sobre la barra inferior para reproducir, pausar, reintentar, silenciar y ajustar el volumen con precisión en tiempo real.
-- **Accesos rápidos dedicados:** **Radio Carabineros**, **Revista Carabineros** y **Museo de Carabineros** (con declaración `<queries>` para `ACTION_VIEW` en Android 11–15).
-
-### 🎓 4. Listado Oficial de 7 Profesores Tutores ESUCAR
-1. **Prof. Dr. Nelson Soto V.** *(Metodología ESUCAR)*
-2. **Dra. Patricia Morales G.** *(Seguridad Pública)*
-3. **Coronel (R) Carlos Ibáñez M.** *(Gestión Policial)*
-4. **Mayor Jaime Fuentes R.** *(Prevención e Investigaciones)*
-5. **Prof. Francisco Araya T.** *(Derecho y Normativa Policial)*
-6. **Capitán Andrea Silva L.** *(Criminología Operacional)*
-7. **Prof. Marcela Reyes B.** *(Redacción Académica y APA 7)*
-
-### ⏱️ 5. Herramientas Académicas, Etapas y Hitos
-- **5 Etapas con checklist, notas y evidencias:** *Planteamiento, Marco Teórico, Metodología, Recogida de información y Análisis de resultados*, con cálculo ponderado en tiempo real (`ProgressCalculator`).
-- **Módulo de Estudio:** Temporizador **Pomodoro (25/5 min)**, **Generador de Citas APA 7** para leyes chilenas y reglamentos policiales, y **Matriz de Consistencia**.
-- **Gestión de Hitos y Recordatorios:** CRUD de entregables con etiquetas de urgencia y notificaciones diarias mediante `WorkManager`.
-
-### 🎨 6. Identidad Visual Anti-Fatiga e Ícono Adaptativo del APK
-- **Paleta institucional suave (`#1B5E3F`, `#F6F8F6`, `#EAF2ED`):** Reduce la fatiga visual; banner de login invertido mediante `ColorFilter.colorMatrix` sobre tarjeta blanca y footer Edge-to-Edge con `navigationBarsPadding()`.
-- **Ícono adaptativo propio del APK:** Escudo institucional ESUCAR en esmeralda, marfil y dorado centrado en la zona segura adaptativa (`mipmap-anydpi-v26`).
+La plataforma acompaña a los alumnos, profesores tutores, coordinadores y administradores de la **Escuela de Suboficiales de Carabineros de Chile (ESUCAR)** durante todo el ciclo del Trabajo de Título, combinando sincronización remota CRUD con respaldo local **offline-first en SQLite (v7)** cifrado con `PBKDF2WithHmacSHA256`.
 
 ---
 
-## 🛠️ Arquitectura y Estructura del Proyecto
+## ✨ Funcionalidades Principales
 
-```
+### 🔐 1. Autenticación, 4 Roles con Privilegios y Recuperación de Contraseña
+- **Inicio de sesión, Registro, Modificación de perfil y Recuperación de contraseña** (con código institucional `ESUCAR-2026` y hash `PBKDF2WithHmacSHA256` de 120.000 iteraciones).
+- **4 Roles de usuario con privilegios diferenciados:**
+  1. **Estudiante (`ESTUDIANTE`):** Gestiona su avance, checklist, notas, evidencias, hitos propios (sin poder aprobarlos), Pomodoro, APA 7 y buscador Crossref.
+  2. **Profesor Tutor (`TUTOR`):** Además de los recursos académicos, **puede aprobar hitos** (`DeliverableStatus.APPROVED`).
+  3. **Coordinador Académico (`COORDINADOR`):** Puede aprobar hitos y **publicar nuevas Preguntas Frecuentes (FAQ)**.
+  4. **Administrador (`ADMINISTRADOR`):** Acceso total, incluyendo el **Panel de Administración de Usuarios y Roles**.
+- **Formularios validados desde lógica (`AuthUiState` / `MainUiState`)** con mensajes de error e íconos visuales (`ErrorOutline` / `Error` / `CheckCircle`).
+
+### 📱 2. Recursos Nativos Integrados con Permisos Seguros
+1. **Cámara (`CAMERA`):** Captura de evidencias fotográficas por etapa en `StageDetailScreen`, guardadas en almacenamiento interno y persistidas en SQLite (`stage_evidences`).
+2. **Notificaciones nativas (`POST_NOTIFICATIONS`):** Permiso runtime para Android 13+, recordatorios diarios con `WorkManager` (`DeadlineReminderWorker`) y notificación persistente multimedia (`MediaSessionService` + `ExoPlayer` para Radio Carabineros).
+3. **Adicionales:** Selector de documentos del sistema (`OpenDocument` / SAF) y Portapapeles (`ClipboardManager`) para copiar citas APA 7.
+
+### 🌐 3. Microservicios Propios y API Externa Pública (Retrofit)
+- **Persistencia Local vs. Externa diferenciada:**
+  - **Local (SQLite v7):** Caché offline-first, sesión activa, evidencias locales por etapa y respaldo inmediato sin conexión.
+  - **Externa (Microservicios + PostgreSQL):** Fuente centralizada de usuarios, roles, hitos CRUD, temas de proyecto, bitácora, checklist y FAQs.
+- **API Externa Pública (Crossref API vía Retrofit):** Buscador de literatura académica real en `StudyToolsScreen` que permite cargar autor, año, título y fuente directamente en el Generador de Citas APA 7 sin interferir con los datos locales ni los microservicios propios.
+
+---
+
+## 🌐 Endpoints Usados (Propios y Externos)
+
+### Microservicio 1: `auth-service` (Puerto `8081` — Swagger en `http://localhost:8081/docs`)
+| Método | Endpoint | Descripción |
+| :--- | :--- | :--- |
+| `GET` | `/health` | Estado del microservicio |
+| `POST` | `/api/auth/register` | Registro de usuario con rol y hash PBKDF2 |
+| `POST` | `/api/auth/login` | Autenticación institucional |
+| `POST` | `/api/auth/recover-password` | Recuperación de contraseña con código institucional |
+| `GET` | `/api/users` | Listado de usuarios registrados (Rol Administrador) |
+| `PUT` | `/api/users/{email}` | Actualización de perfil y cambio de rol |
+| `DELETE` | `/api/users/{email}` | Eliminación de usuario |
+
+### Microservicio 2: `academic-service` (Puerto `8082` — Swagger en `http://localhost:8082/docs`)
+| Método | Endpoint | Descripción |
+| :--- | :--- | :--- |
+| `GET` | `/health` | Estado del microservicio |
+| `GET` / `POST` / `PUT` / `DELETE` | `/api/deliverables` y `/api/deliverables/{id}` | CRUD completo de hitos académicos |
+| `PATCH` | `/api/deliverables/{id}/status` | Cambio de estado / aprobación de hito |
+| `GET` / `POST` / `DELETE` | `/api/topics` y `/api/topics/{id}` | Registro inmutable de temas de proyecto |
+| `GET` / `PUT` | `/api/stages/notes` y `/api/stages/{stageId}/notes` | Bitácora por etapa |
+| `GET` / `PUT` | `/api/stages/checklist` y `/api/stages/{stageId}/checklist` | Checklist de avance por etapa |
+| `GET` / `POST` | `/api/faqs` | Consulta y publicación de FAQs (Coordinador/Admin) |
+
+### API Externa Pública (Retrofit)
+| Servicio | Método | Endpoint | Uso en la App |
+| :--- | :--- | :--- | :--- |
+| **Crossref Academic Works API** | `GET` | `https://api.crossref.org/works?query={tema}&rows=6` | Buscador académico en `StudyToolsScreen` conectado al Generador APA 7 |
+
+---
+
+## 🛠️ Arquitectura MVVM y Estructura del Proyecto
+
+```text
+tutor-virtual-esucar/
 ├── app/src/main/java/cl/esucar/tutorvirtual/
+│   ├── di/
+│   │   └── AppContainer.kt                    # Inyección de dependencias (ViewModelProvider.Factory)
+│   ├── domain/
+│   │   ├── model/                             # AuthModels (4 roles + privilegios), AcademicModels
+│   │   ├── repository/                        # Interfaces AuthRepository, AcademicRepository, ExternalResearchRepository
+│   │   └── usecase/                           # CalculateProgressUseCase
 │   ├── data/
-│   │   ├── Models.kt                # UserProfile, UserRole, generador RFC de correos, APA 7, FAQs
-│   │   ├── LocalRepository.kt       # SQLite v6, PBKDF2-SHA256, project_topics inmutables, hitos
-│   │   └── ProgressCalculator.kt    # Algoritmo de cálculo ponderado de avance
-│   ├── radio/
-│   │   └── RadioPlaybackService.kt  # Media3 MediaSessionService + notificación persistente Play/Pause
+│   │   ├── local/                             # TutorDatabaseHelper (SQLite v7), PasswordHasher (PBKDF2)
+│   │   ├── remote/                            # RetrofitClientFactory, AuthApiService, AcademicApiService, ExternalResearchApiService, DTOs
+│   │   ├── repository/                        # HybridTutorRepository (Retrofit + SQLite), SqliteTutorRepository, RetrofitExternalResearchRepository
+│   │   ├── media/                             # Media3RadioGateway, RadioPlaybackService
+│   │   └── worker/                            # DeadlineReminderWorker (WorkManager)
 │   ├── ui/
-│   │   ├── InstitutionalTheme.kt    # Paleta institucional anti-fatiga visual (Material 3)
-│   │   └── TutorViewModel.kt        # StateFlow, MediaController Media3, Pomodoro y auth async
-│   ├── DeadlineReminderWorker.kt    # Recordatorios diarios con WorkManager
-│   └── MainActivity.kt              # Jetpack Compose UI, Login unificado, MiniRadioBar y Edge-to-Edge
-├── app/src/test/java/cl/esucar/tutorvirtual/data/
-│   ├── ProgressCalculatorTest.kt    # Pruebas unitarias de cálculo ponderado
-│   └── StudyToolsTest.kt            # Pruebas unitarias de dominios, roles, correos, APA 7 y urgencias
+│   │   ├── state/                             # AuthUiState, MainUiState (UDF inmutable)
+│   │   ├── viewmodel/                         # AuthViewModel, TutorMainViewModel
+│   │   ├── screens/                           # LoginScreen, DashboardScreen, GuideScreen, StudyToolsScreen, FaqScreen, DeliverablesScreen, NewsScreen
+│   │   ├── components/                        # Dialogs, CommonComponents, BottomNavBar, MiniRadioBar, GlobalLoadingOverlay
+│   │   └── theme/                             # InstitutionalTheme
+│   ├── MainActivity.kt                        # NavHost + recolección lifecycle-aware de StateFlow/SharedFlow
+│   └── TutorApplication.kt                    # Inicialización de AppContainer
+├── app/src/test/java/cl/esucar/tutorvirtual/
+│   ├── domain/                                # ProgressCalculatorTest, StudyToolsTest
+│   ├── ui/viewmodel/                          # MvvmViewModelTest (JUnit + Coroutines Test)
+│   └── data/                                  # RemoteAndHybridRepositoryTest (JUnit + MockK)
+├── backend/
+│   ├── docker-compose.yml                     # PostgreSQL 16 + auth-service (8081) + academic-service (8082)
+│   ├── auth-service/                          # Microservicio FastAPI + SQLAlchemy (Usuarios, Roles, PBKDF2)
+│   └── academic-service/                      # Microservicio FastAPI + SQLAlchemy (CRUD Hitos, Temas, Notas, FAQs)
+├── keystore/
+│   └── tutor-virtual-release.jks              # Keystore JKS para firma digital del APK
+├── release/
+│   └── TutorVirtualESUCAR-signed.apk          # APK Release firmado listo para instalación en dispositivo real
 └── docs/
-    ├── Presentacion_Tutor_Virtual_ESUCAR.pptx  # Presentación PowerPoint (8 diapositivas + guion)
-    └── presentacion.html                       # Presentación web interactiva + código crítico + guion
+    ├── Presentacion_Tutor_Virtual_ESUCAR.pptx
+    └── presentacion.html
 ```
 
-- **Lenguaje y UI:** Kotlin `2.0.21` + Jetpack Compose BOM `2024.12.01` + Material 3.
-- **Multimedia:** `androidx.media3:media3-exoplayer:1.5.1` y `androidx.media3:media3-session:1.5.1`.
-- **Persistencia y Concurrencia:** SQLite nativo + Coroutines (`StateFlow`) + `WorkManager`.
-- **SDK:** `minSdk = 26`, `compileSdk = 35`, `targetSdk = 35`.
+---
+
+## 📦 APK Firmado y Ubicación del Keystore `.jks`
+
+- **APK Firmado (Release):** [`release/TutorVirtualESUCAR-signed.apk`](release/TutorVirtualESUCAR-signed.apk)
+- **Archivo Keystore `.jks`:** [`keystore/tutor-virtual-release.jks`](keystore/tutor-virtual-release.jks)
+- **Alias:** `tutorvirtual` *(configurado en `app/build.gradle.kts` en el bloque `signingConfigs.create("release")`)*
 
 ---
 
-## 📊 Material de Presentación (José y Martín)
+## 🚀 Instrucciones para Ejecutar el Proyecto
 
-- **PowerPoint descargable:** [`docs/Presentacion_Tutor_Virtual_ESUCAR.pptx`](docs/Presentacion_Tutor_Virtual_ESUCAR.pptx) *(8 diapositivas con extractos de código críticos, guion en pantalla y notas del orador).*
-- **Presentación Web interactiva:** [`docs/presentacion.html`](docs/presentacion.html) *(navegación por teclado `←`/`→` y modo de impresión PDF).*
+### 1. Levantar Microservicios y Base de Datos
+**Opción A — Con Docker Compose (PostgreSQL 16 + Microservicios):**
+```bash
+cd backend
+docker compose up --build
+```
+- `auth-service`: `http://localhost:8081/docs`
+- `academic-service`: `http://localhost:8082/docs`
 
----
+**Opción B — Ejecución local directa con Python 3.12 (SQLite automático):**
+```bash
+# Terminal 1 - Auth Service
+cd backend/auth-service && pip install -r requirements.txt && uvicorn app.main:app --port 8081
 
-## 🚀 Compilación y Pruebas Unitarias
+# Terminal 2 - Academic Service
+cd backend/academic-service && pip install -r requirements.txt && uvicorn app.main:app --port 8082
+```
 
+> **Credenciales demo precargadas (contraseña: `Esucar2026!`, código de recuperación: `ESUCAR-2026`):**
+> - Estudiante: `alumno.demo@esucar.cl`
+> - Profesor Tutor: `tutor.soto@carabineros.cl`
+> - Coordinador: `coordinador.morales@esucar.cl`
+> - Administrador: `admin.esucar@carabineros.cl`
+
+### 2. Compilar App Móvil, Ejecutar Pruebas Unitarias y Generar APK Firmado
 1. Abrir el proyecto en **Android Studio** con **JDK 21**.
-2. Ejecutar las pruebas unitarias automatizadas:
-```bash
-./gradlew testDebugUnitTest
-```
-3. Verificar análisis estático Lint:
-```bash
-./gradlew lintDebug
-```
-4. Generar el APK Debug firmado:
-```bash
-./gradlew :app:assembleDebug
-```
+2. Ejecutar pruebas unitarias y reporte de cobertura JaCoCo:
+   ```bash
+   ./gradlew testDebugUnitTest jacocoTestReport
+   ```
+   *(El reporte HTML de cobertura se genera en `app/build/reports/jacoco/jacocoTestReport/html/index.html`)*
+3. Generar el APK Release firmado:
+   ```bash
+   ./gradlew :app:assembleRelease
+   ```
+
+---
+
+## 🤝 Evidencia de Trabajo Colaborativo (GitHub y Trello)
+
+- **Tablero de planificación Trello:** *(Agregar aquí el enlace público del tablero Trello del equipo antes de la entrega en AVA)*
+- **Control de versiones en GitHub:** Trabajo organizado con Pull Requests, ramas por funcionalidad e historial de commits verificable mediante:
+  ```bash
+  git shortlog -sn --all
+  ```
+
+| Integrante | Responsabilidades principales |
+| :--- | :--- |
+| **José Arturo Torres** | Arquitectura MVVM + DI, Microservicios FastAPI/PostgreSQL, Retrofit (propio + Crossref), Media3 Radio, Seguridad PBKDF2, Pruebas unitarias (JUnit/MockK) y firma APK |
+| **Martín Hernández** | Diseño UI Material 3 institucional, Pantallas y formularios, Validaciones visuales, Paleta anti-fatiga, Documentación y pruebas funcionales |
 
 ---
 

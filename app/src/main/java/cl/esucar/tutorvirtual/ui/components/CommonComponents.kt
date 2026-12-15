@@ -119,13 +119,13 @@ fun RowScope.QuickAction(
 @Composable
 fun DeliverableCardItem(
     item: Deliverable,
+    urgency: DeliverableUrgency,
+    allowedStatuses: List<DeliverableStatus> = DeliverableStatus.entries,
     onStatusSelected: (DeliverableStatus) -> Unit,
     onEdit: () -> Unit = {},
     onDelete: () -> Unit = {},
     showActions: Boolean = true
 ) {
-    val urgency = calculateUrgency(item.dueDate)
-
     Card(
         colors = CardDefaults.cardColors(containerColor = InstitutionalColors.White),
         border = BorderStroke(1.dp, InstitutionalColors.Border),
@@ -175,7 +175,7 @@ fun DeliverableCardItem(
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) }
                     )
                     ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                        DeliverableStatus.entries.forEach { status ->
+                        allowedStatuses.forEach { status ->
                             DropdownMenuItem(
                                 text = { Text(status.label) },
                                 onClick = {

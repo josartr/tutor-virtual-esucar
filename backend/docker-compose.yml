@@ -1,0 +1,60 @@
+services:
+  postgres-auth:
+    image: postgres:16-alpine
+    container_name: esucar-postgres-auth
+    environment:
+      POSTGRES_DB: esucar_auth
+      POSTGRES_USER: esucar
+      POSTGRES_PASSWORD: esucar_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - auth_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U esucar -d esucar_auth"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  postgres-academic:
+    image: postgres:16-alpine
+    container_name: esucar-postgres-academic
+    environment:
+      POSTGRES_DB: esucar_academic
+      POSTGRES_USER: esucar
+      POSTGRES_PASSWORD: esucar_password
+    ports:
+      - "5434:5432"
+    volumes:
+      - academic_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U esucar -d esucar_academic"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  auth-service:
+    build: ./auth-service
+    container_name: esucar-auth-service
+    environment:
+      DATABASE_URL: postgresql://esucar:esucar_password@postgres-auth:5432/esucar_auth
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres-auth:
+        condition: service_healthy
+
+  academic-service:
+    build: ./academic-service
+    container_name: esucar-academic-service
+    environment:
+      DATABASE_URL: postgresql://esucar:esucar_password@postgres-academic:5432/esucar_academic
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres-academic:
+        condition: service_healthy
+
+volumes:
+  auth_pg_data:
+  academic_pg_data:

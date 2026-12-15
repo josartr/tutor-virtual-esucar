@@ -1,6 +1,8 @@
 package cl.esucar.tutorvirtual.ui.state
 
 import cl.esucar.tutorvirtual.domain.model.Deliverable
+import cl.esucar.tutorvirtual.domain.model.DeliverableUiItem
+import cl.esucar.tutorvirtual.domain.model.ExternalArticle
 import cl.esucar.tutorvirtual.domain.model.Faq
 import cl.esucar.tutorvirtual.domain.model.InstitutionType
 import cl.esucar.tutorvirtual.domain.model.PomodoroMode
@@ -8,6 +10,7 @@ import cl.esucar.tutorvirtual.domain.model.ProgressSummary
 import cl.esucar.tutorvirtual.domain.model.ProjectTopic
 import cl.esucar.tutorvirtual.domain.model.RadioPlaybackState
 import cl.esucar.tutorvirtual.domain.model.Stage
+import cl.esucar.tutorvirtual.domain.model.StageEvidence
 import cl.esucar.tutorvirtual.domain.model.UserProfile
 import cl.esucar.tutorvirtual.domain.model.UserRole
 import cl.esucar.tutorvirtual.domain.model.defaultEsucarTutors
@@ -40,6 +43,33 @@ data class ApaGeneratorUiState(
         get() = generateApaCitation(selectedType, author, year, title, source)
 }
 
+data class ExternalSearchUiState(
+    val query: String = "",
+    val isSearching: Boolean = false,
+    val articles: List<ExternalArticle> = emptyList(),
+    val errorMessage: String? = null,
+    val hasSearched: Boolean = false
+)
+
+data class FaqEditorUiState(
+    val isOpen: Boolean = false,
+    val question: String = "",
+    val category: String = "Metodología",
+    val answer: String = "",
+    val submitted: Boolean = false
+) {
+    val validQuestion: Boolean
+        get() = question.trim().length >= 5
+
+    val validAnswer: Boolean
+        get() = answer.trim().length >= 8
+}
+
+data class AdminUsersUiState(
+    val isOpen: Boolean = false,
+    val users: List<UserProfile> = emptyList()
+)
+
 data class FaqUiState(
     val query: String = "",
     val selectedCategory: String = "Todas",
@@ -67,6 +97,7 @@ data class ProfileEditorUiState(
     val ssoProvider: String = "",
     val fallbackInstitution: InstitutionType = InstitutionType.ESUCAR,
     val submitted: Boolean = false,
+    val availableRoles: List<UserRole> = UserRole.entries,
     val availableRanks: List<String> = defaultRanks.drop(1),
     val availableTutors: List<String> = defaultEsucarTutors
 ) {
@@ -118,13 +149,18 @@ data class MainUiState(
     val userProfile: UserProfile = UserProfile(),
     val stages: List<Stage> = demoStages,
     val deliverables: List<Deliverable> = emptyList(),
+    val deliverableItems: List<DeliverableUiItem> = emptyList(),
     val checklist: Map<String, Set<Int>> = emptyMap(),
     val stageNotes: Map<String, String> = emptyMap(),
+    val stageEvidences: Map<String, StageEvidence> = emptyMap(),
     val projectTopics: List<ProjectTopic> = emptyList(),
     val progressSummary: ProgressSummary = ProgressSummary(),
     val pomodoro: PomodoroUiState = PomodoroUiState(),
     val apaGenerator: ApaGeneratorUiState = ApaGeneratorUiState(),
+    val externalSearch: ExternalSearchUiState = ExternalSearchUiState(),
     val faq: FaqUiState = FaqUiState(),
+    val faqEditor: FaqEditorUiState = FaqEditorUiState(),
+    val adminUsers: AdminUsersUiState = AdminUsersUiState(),
     val radioState: RadioPlaybackState = RadioPlaybackState.STOPPED,
     val radioError: String? = null,
     val radioVolume: Float = 0.85f,

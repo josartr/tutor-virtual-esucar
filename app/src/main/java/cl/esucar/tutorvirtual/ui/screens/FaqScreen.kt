@@ -48,6 +48,8 @@ import cl.esucar.tutorvirtual.ui.theme.InstitutionalColors
 @Composable
 fun FaqScreen(
     state: FaqUiState,
+    canManageFaqs: Boolean = false,
+    onAddFaqClick: () -> Unit = {},
     onQueryChanged: (String) -> Unit,
     onCategorySelected: (String) -> Unit
 ) {
@@ -55,7 +57,18 @@ fun FaqScreen(
 
     LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Text("Preguntas frecuentes", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Preguntas frecuentes", fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                if (canManageFaqs) {
+                    androidx.compose.material3.FilledTonalButton(onClick = onAddFaqClick) {
+                        Text("+ Nueva FAQ", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(
                 value = state.query,

@@ -14,6 +14,29 @@ enum class AuthScreenStatus {
     ERROR
 }
 
+data class PasswordRecoveryUiState(
+    val isOpen: Boolean = false,
+    val email: String = "",
+    val recoveryCode: String = "",
+    val newPassword: String = "",
+    val confirmPassword: String = "",
+    val submitted: Boolean = false,
+    val feedbackMessage: String? = null,
+    val feedbackIsError: Boolean = false
+) {
+    val validEmail: Boolean
+        get() = institutionForEmail(email) != null
+
+    val validCode: Boolean
+        get() = recoveryCode.trim().length >= 4
+
+    val validNewPassword: Boolean
+        get() = newPassword.length >= 8
+
+    val passwordsMatch: Boolean
+        get() = newPassword == confirmPassword && confirmPassword.isNotBlank()
+}
+
 data class AuthUiState(
     val registrationMode: Boolean = false,
     val userRole: UserRole = UserRole.ESTUDIANTE,
@@ -34,8 +57,10 @@ data class AuthUiState(
     val loadingMessage: String = "Cargando...",
     val feedbackMessage: String? = null,
     val feedbackIsError: Boolean = false,
+    val availableRoles: List<UserRole> = UserRole.entries,
     val availableRanks: List<String> = defaultRanks.drop(1),
-    val availableTutors: List<String> = defaultEsucarTutors
+    val availableTutors: List<String> = defaultEsucarTutors,
+    val recovery: PasswordRecoveryUiState = PasswordRecoveryUiState()
 ) {
     val isLoading: Boolean
         get() = status == AuthScreenStatus.LOADING
@@ -66,7 +91,7 @@ data class AuthUiState(
 
     val isCarabinerosDomain: Boolean
         get() = detectedInstitution == InstitutionType.CARABINEROS ||
-            (registrationMode && userRole == UserRole.FUNCIONARIO)
+            (registrationMode && userRole.defaultDomain == "carabineros.cl")
 
     val validRank: Boolean
         get() = !isCarabinerosDomain || rank.isNotBlank()

@@ -58,6 +58,7 @@ import cl.esucar.tutorvirtual.ui.theme.InstitutionalColors
 fun StudyToolsScreen(
     pomodoro: PomodoroUiState,
     apaGenerator: ApaGeneratorUiState,
+    externalSearch: cl.esucar.tutorvirtual.ui.state.ExternalSearchUiState = cl.esucar.tutorvirtual.ui.state.ExternalSearchUiState(),
     radioState: RadioPlaybackState,
     radioError: String?,
     onStartPomodoro: () -> Unit,
@@ -69,6 +70,9 @@ fun StudyToolsScreen(
     onApaTitleChanged: (String) -> Unit,
     onApaSourceChanged: (String) -> Unit,
     onCopyCitation: () -> Unit,
+    onExternalQueryChanged: (String) -> Unit = {},
+    onSearchExternalArticles: () -> Unit = {},
+    onApplyExternalArticleToApa: (cl.esucar.tutorvirtual.domain.model.ExternalArticle) -> Unit = {},
     onOpenMuseo: () -> Unit,
     onToggleRadio: () -> Unit
 ) {
@@ -251,6 +255,85 @@ fun StudyToolsScreen(
                                 Icon(Icons.Default.ContentCopy, null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
                                 Text("Copiar Cita", fontSize = 12.sp)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // --- SECTION B2: BUSCADOR DE LITERATURA ACADÉMICA (API EXTERNA CROSSREF VÍA RETROFIT) ---
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = InstitutionalColors.White),
+                border = BorderStroke(1.dp, InstitutionalColors.Border),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        "Buscador Académico en Vivo (API Crossref)",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = InstitutionalColors.Navy
+                    )
+                    Text(
+                        "Consulta artículos académicos reales vía Retrofit y cárgalos automáticamente en el Generador APA 7.",
+                        fontSize = 12.sp,
+                        color = InstitutionalColors.MutedText
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedTextField(
+                            value = externalSearch.query,
+                            onValueChange = onExternalQueryChanged,
+                            singleLine = true,
+                            label = { Text("Tema (ej. seguridad pública)") },
+                            modifier = Modifier.weight(1f)
+                        )
+                        Button(
+                            onClick = onSearchExternalArticles,
+                            enabled = !externalSearch.isSearching,
+                            colors = ButtonDefaults.buttonColors(containerColor = InstitutionalColors.Navy)
+                        ) {
+                            if (externalSearch.isSearching) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp,
+                                    color = InstitutionalColors.White
+                                )
+                            } else {
+                                Text("Buscar")
+                            }
+                        }
+                    }
+
+                    externalSearch.errorMessage?.let { error ->
+                        Text(error, fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
+                    }
+
+                    externalSearch.articles.forEach { article ->
+                        Surface(
+                            color = InstitutionalColors.Background,
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.dp, InstitutionalColors.Border),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(article.title, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                Text(
+                                    "${article.author} (${article.year}) · ${article.source}",
+                                    fontSize = 11.sp,
+                                    color = InstitutionalColors.MutedText
+                                )
+                                OutlinedButton(
+                                    onClick = { onApplyExternalArticleToApa(article) },
+                                    modifier = Modifier.align(Alignment.End)
+                                ) {
+                                    Text("Cargar en APA 7", fontSize = 11.sp)
+                                }
                             }
                         }
                     }

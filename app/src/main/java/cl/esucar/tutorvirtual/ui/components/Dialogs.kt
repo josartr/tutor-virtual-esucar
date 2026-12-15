@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Badge
+import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Security
@@ -103,44 +104,46 @@ fun ProfileDialog(
                     }
                 }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    listOf(
-                        UserRole.ESTUDIANTE to Icons.Default.School,
-                        UserRole.FUNCIONARIO to Icons.Default.Badge
-                    ).forEach { (roleOption, icon) ->
-                        val selected = state.userRole == roleOption
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = if (selected) InstitutionalColors.GreenSoft else InstitutionalColors.Background,
-                            border = BorderStroke(
-                                if (selected) 1.5.dp else 1.dp,
-                                if (selected) InstitutionalColors.Green else InstitutionalColors.Border
-                            ),
-                            modifier = Modifier
-                                .weight(1f)
-                                .clickable { onRoleSelected(roleOption) }
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    state.availableRoles.chunked(2).forEach { rowRoles ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center
-                            ) {
-                                Icon(
-                                    icon,
-                                    contentDescription = null,
-                                    tint = if (selected) InstitutionalColors.GreenDark else InstitutionalColors.MutedText,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Spacer(Modifier.width(5.dp))
-                                Text(
-                                    roleOption.label,
-                                    fontSize = 12.sp,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (selected) InstitutionalColors.GreenDark else InstitutionalColors.Graphite
-                                )
+                            rowRoles.forEach { roleOption ->
+                                val selected = state.userRole == roleOption
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (selected) InstitutionalColors.GreenSoft else InstitutionalColors.Background,
+                                    border = BorderStroke(
+                                        if (selected) 1.5.dp else 1.dp,
+                                        if (selected) InstitutionalColors.Green else InstitutionalColors.Border
+                                    ),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clickable { onRoleSelected(roleOption) }
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.Center
+                                    ) {
+                                        Icon(
+                                            if (roleOption == UserRole.ESTUDIANTE) Icons.Default.School else Icons.Default.Badge,
+                                            contentDescription = null,
+                                            tint = if (selected) InstitutionalColors.GreenDark else InstitutionalColors.MutedText,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                        Spacer(Modifier.width(4.dp))
+                                        Text(
+                                            roleOption.label,
+                                            fontSize = 11.sp,
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                            color = if (selected) InstitutionalColors.GreenDark else InstitutionalColors.Graphite,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -318,6 +321,15 @@ fun AddTopicDialog(
                     label = { Text("Título del tema de investigación") },
                     maxLines = 3,
                     isError = state.submitted && !state.validNewTopic,
+                    trailingIcon = {
+                        if (state.submitted && !state.validNewTopic) {
+                            Icon(
+                                androidx.compose.material.icons.Icons.Default.Error,
+                                contentDescription = "Error",
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    },
                     supportingText = {
                         if (state.submitted && !state.validNewTopic) Text("Ingresa al menos 4 caracteres")
                     },
@@ -386,6 +398,15 @@ fun AddEditDeliverableDialog(
                     label = { Text("Nombre del Hito") },
                     modifier = Modifier.fillMaxWidth(),
                     isError = state.submitted && !state.validTitle,
+                    trailingIcon = {
+                        if (state.submitted && !state.validTitle) {
+                            Icon(
+                                androidx.compose.material.icons.Icons.Default.Error,
+                                contentDescription = "Error",
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    },
                     supportingText = {
                         if (state.submitted && !state.validTitle) Text("Ingresa al menos 3 caracteres")
                     }
@@ -396,6 +417,15 @@ fun AddEditDeliverableDialog(
                     label = { Text("Fecha límite (ej. 20 dic 2026)") },
                     modifier = Modifier.fillMaxWidth(),
                     isError = state.submitted && !state.validDate,
+                    trailingIcon = {
+                        if (state.submitted && !state.validDate) {
+                            Icon(
+                                androidx.compose.material.icons.Icons.Default.Error,
+                                contentDescription = "Error",
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    },
                     supportingText = {
                         if (state.submitted && !state.validDate) Text("Indica la fecha de entrega")
                     }
@@ -438,6 +468,283 @@ fun DeleteDeliverableDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text("Cancelar") }
+        }
+    )
+}
+
+@Composable
+fun PasswordRecoveryDialog(
+    state: cl.esucar.tutorvirtual.ui.state.PasswordRecoveryUiState,
+    onEmailChanged: (String) -> Unit,
+    onCodeChanged: (String) -> Unit,
+    onNewPasswordChanged: (String) -> Unit,
+    onConfirmPasswordChanged: (String) -> Unit,
+    onSubmit: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    if (!state.isOpen) return
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Recuperar contraseña", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    "Ingresa tu correo institucional y el código de verificación (ESUCAR-2026) para definir una nueva contraseña.",
+                    fontSize = 12.sp,
+                    color = InstitutionalColors.MutedText
+                )
+                OutlinedTextField(
+                    value = state.email,
+                    onValueChange = onEmailChanged,
+                    label = { Text("Correo institucional") },
+                    singleLine = true,
+                    isError = state.submitted && !state.validEmail,
+                    trailingIcon = {
+                        if (state.submitted && !state.validEmail) {
+                            Icon(
+                                androidx.compose.material.icons.Icons.Default.Error,
+                                contentDescription = "Error",
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    },
+                    supportingText = {
+                        if (state.submitted && !state.validEmail) Text("Usa @esucar.cl o @carabineros.cl")
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = state.recoveryCode,
+                    onValueChange = onCodeChanged,
+                    label = { Text("Código institucional") },
+                    placeholder = { Text("ESUCAR-2026") },
+                    singleLine = true,
+                    isError = state.submitted && !state.validCode,
+                    trailingIcon = {
+                        if (state.submitted && !state.validCode) {
+                            Icon(
+                                androidx.compose.material.icons.Icons.Default.Error,
+                                contentDescription = "Error",
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    },
+                    supportingText = {
+                        if (state.submitted && !state.validCode) Text("Ingresa el código de verificación")
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = state.newPassword,
+                    onValueChange = onNewPasswordChanged,
+                    label = { Text("Nueva contraseña") },
+                    singleLine = true,
+                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                    isError = state.submitted && !state.validNewPassword,
+                    trailingIcon = {
+                        if (state.submitted && !state.validNewPassword) {
+                            Icon(
+                                androidx.compose.material.icons.Icons.Default.Error,
+                                contentDescription = "Error",
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    },
+                    supportingText = {
+                        if (state.submitted && !state.validNewPassword) Text("Mínimo 8 caracteres")
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = state.confirmPassword,
+                    onValueChange = onConfirmPasswordChanged,
+                    label = { Text("Confirmar nueva contraseña") },
+                    singleLine = true,
+                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                    isError = state.submitted && !state.passwordsMatch,
+                    trailingIcon = {
+                        if (state.submitted && !state.passwordsMatch) {
+                            Icon(
+                                androidx.compose.material.icons.Icons.Default.Error,
+                                contentDescription = "Error",
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    },
+                    supportingText = {
+                        if (state.submitted && !state.passwordsMatch) Text("Las contraseñas no coinciden")
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                state.feedbackMessage?.let { msg ->
+                    Text(
+                        msg,
+                        fontSize = 12.sp,
+                        color = if (state.feedbackIsError) MaterialTheme.colorScheme.error else InstitutionalColors.GreenDark
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onSubmit,
+                colors = ButtonDefaults.buttonColors(containerColor = InstitutionalColors.Green)
+            ) {
+                Text("Actualizar")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancelar") }
+        }
+    )
+}
+
+@Composable
+fun AddFaqDialog(
+    state: cl.esucar.tutorvirtual.ui.state.FaqEditorUiState,
+    onQuestionChanged: (String) -> Unit,
+    onCategorySelected: (String) -> Unit,
+    onAnswerChanged: (String) -> Unit,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    if (!state.isOpen) return
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Publicar Pregunta Frecuente", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = state.question,
+                    onValueChange = onQuestionChanged,
+                    label = { Text("Pregunta") },
+                    isError = state.submitted && !state.validQuestion,
+                    trailingIcon = {
+                        if (state.submitted && !state.validQuestion) {
+                            Icon(
+                                androidx.compose.material.icons.Icons.Default.Error,
+                                contentDescription = "Error",
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    },
+                    supportingText = {
+                        if (state.submitted && !state.validQuestion) Text("Ingresa al menos 5 caracteres")
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("Metodología", "Citación APA", "Formato", "Estudio").forEach { cat ->
+                        val selected = state.category == cat
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (selected) InstitutionalColors.GreenSoft else InstitutionalColors.Background,
+                            modifier = Modifier.clickable { onCategorySelected(cat) }
+                        ) {
+                            Text(
+                                cat,
+                                fontSize = 10.sp,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+                                color = if (selected) InstitutionalColors.GreenDark else InstitutionalColors.Graphite
+                            )
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    value = state.answer,
+                    onValueChange = onAnswerChanged,
+                    label = { Text("Respuesta oficial") },
+                    maxLines = 4,
+                    isError = state.submitted && !state.validAnswer,
+                    trailingIcon = {
+                        if (state.submitted && !state.validAnswer) {
+                            Icon(
+                                androidx.compose.material.icons.Icons.Default.Error,
+                                contentDescription = "Error",
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    },
+                    supportingText = {
+                        if (state.submitted && !state.validAnswer) Text("Ingresa al menos 8 caracteres")
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onConfirm,
+                colors = ButtonDefaults.buttonColors(containerColor = InstitutionalColors.Green)
+            ) {
+                Text("Publicar")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancelar") }
+        }
+    )
+}
+
+@Composable
+fun AdminUsersDialog(
+    state: cl.esucar.tutorvirtual.ui.state.AdminUsersUiState,
+    onRoleChanged: (String, UserRole) -> Unit,
+    onDismiss: () -> Unit
+) {
+    if (!state.isOpen) return
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Administración de Usuarios y Roles", fontWeight = FontWeight.Bold) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (state.users.isEmpty()) {
+                    Text("No hay usuarios registrados en la base de datos.", fontSize = 13.sp)
+                } else {
+                    state.users.forEach { user ->
+                        Surface(
+                            color = InstitutionalColors.Background,
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, InstitutionalColors.Border),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(user.fullName.ifBlank { user.email }, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                Text(user.email, fontSize = 11.sp, color = InstitutionalColors.MutedText)
+                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    UserRole.entries.forEach { role ->
+                                        val active = user.userRole == role
+                                        Surface(
+                                            shape = RoundedCornerShape(6.dp),
+                                            color = if (active) InstitutionalColors.Green else InstitutionalColors.White,
+                                            modifier = Modifier.clickable { onRoleChanged(user.email, role) }
+                                        ) {
+                                            Text(
+                                                role.label.take(6),
+                                                fontSize = 10.sp,
+                                                color = if (active) InstitutionalColors.White else InstitutionalColors.Graphite,
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text("Cerrar") }
         }
     )
 }
