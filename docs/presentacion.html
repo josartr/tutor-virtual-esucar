@@ -3,211 +3,179 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Tutor Virtual ESUCAR — Defensa Técnica EFT DSY1105</title>
+<title>Tutor Virtual ESUCAR — Presentación EFT DSY1105</title>
 <style>
-  :root {
-    --green: #1B5E3F; --green-dark: #113F2A; --green-soft: #EAF2ED;
-    --navy: #1F4768; --gold: #C59B27; --bg: #F6F8F6; --text: #1E2923; --muted: #526058;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: #0f1b15; color: var(--text); }
-  .deck { max-width: 1180px; margin: 24px auto; padding: 0 16px 80px; }
-  .slide {
-    display: none; background: var(--bg); border-radius: 18px; overflow: hidden;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.45); border: 1px solid #2b4538; min-height: 640px;
-  }
-  .slide.active { display: flex; flex-direction: column; }
-  .slide.cover { background: var(--green-dark); color: #fff; }
-  .slide-header {
-    background: var(--green); color: #fff; padding: 22px 32px; border-bottom: 4px solid var(--gold);
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  }
-  .slide.cover .slide-header { background: transparent; border-bottom-color: var(--gold); }
-  .slide-header h1 { margin: 0; font-size: 1.55rem; }
-  .slide-num { background: var(--green-dark); border: 1px solid var(--gold); padding: 4px 12px; border-radius: 99px; font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
-  .slide-body { padding: 26px 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; flex: 1; align-content: start; }
-  .card { background: #fff; border: 1px solid #d5dfd9; border-radius: 14px; padding: 18px 20px; }
-  .slide.cover .card { background: rgba(255,255,255,0.1); border-color: var(--gold); color: #fff; grid-column: 1 / -1; }
-  .card h3 { margin: 0 0 10px; color: var(--green-dark); font-size: 1.05rem; }
-  .slide.cover .card h3 { color: var(--gold); }
-  .card ul { margin: 0; padding-left: 18px; line-height: 1.5; font-size: 0.94rem; }
-  .card li { margin-bottom: 6px; }
-  .lead { grid-column: 1 / -1; margin: 0; font-size: 1.08rem; color: var(--muted); }
-  .slide.cover .lead { color: var(--green-soft); font-size: 1.2rem; }
-  .code-block {
-    grid-column: 1 / -1; margin: 0; background: #16211c; color: #e6f4ea;
-    border: 1px solid var(--green); border-radius: 12px; padding: 16px 20px;
-    font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; overflow-x: auto; line-height: 1.45;
-  }
-  .notes {
-    background: var(--green-soft); color: var(--green-dark); padding: 14px 32px;
-    font-size: 0.88rem; border-top: 1px solid #d5dfd9;
-  }
-  .controls {
-    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-    background: rgba(17,63,42,0.95); color: #fff; padding: 10px 18px; border-radius: 99px;
-    display: flex; align-items: center; gap: 12px; border: 1px solid var(--gold); box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-  }
-  .controls button {
-    background: var(--green); color: #fff; border: 1px solid rgba(255,255,255,0.25);
-    padding: 6px 14px; border-radius: 99px; cursor: pointer; font-weight: 600;
-  }
-  .controls button:hover { background: var(--gold); color: #111; }
-  @media print {
-    body { background: #fff; }
-    .controls { display: none; }
-    .slide { display: flex !important; page-break-after: always; box-shadow: none; margin-bottom: 16px; }
-  }
+  :root { --green:#1B5E3F; --green-dark:#113F2A; --green-soft:#EAF2ED; --navy:#1F4768; --gold:#C59B27; --bg:#F6F8F6; --text:#1E2923; --muted:#526058; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:'Segoe UI',system-ui,sans-serif; background:#0d1914; color:var(--text); }
+  .deck { max-width:1180px; margin:20px auto; padding:0 16px 84px; }
+  .slide { display:none; background:var(--bg); border-radius:18px; overflow:hidden; box-shadow:0 22px 54px rgba(0,0,0,0.45); min-height:640px; }
+  .slide.active { display:flex; flex-direction:column; }
+  .slide.cover { background:var(--green-dark); color:#fff; }
+  .slide-header { background:var(--green); color:#fff; padding:20px 30px; border-bottom:4px solid var(--gold); display:flex; align-items:center; gap:16px; }
+  .slide.cover .slide-header { background:transparent; }
+  .slide-header h1 { margin:0; font-size:1.5rem; }
+  .slide-num { background:var(--green-dark); border:1px solid var(--gold); padding:4px 12px; border-radius:99px; font-size:.82rem; font-weight:700; white-space:nowrap; }
+  .slide-body { padding:24px 30px; display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; flex:1; align-content:start; }
+  .visual-box { background:#fff; border:1px solid #d5dfd9; border-radius:14px; padding:10px; display:flex; align-items:center; justify-content:center; }
+  .visual-box img { max-width:100%; max-height:270px; border-radius:10px; object-fit:contain; }
+  .kpi { background:#fff; border:1px solid #d5dfd9; border-left:5px solid var(--green); border-radius:12px; padding:14px 18px; }
+  .kpi-val { font-size:1.75rem; font-weight:800; color:var(--green); }
+  .kpi-lbl { font-size:.85rem; color:var(--muted); margin-top:2px; }
+  .card { background:#fff; border:1px solid #d5dfd9; border-radius:14px; padding:16px 20px; }
+  .slide.cover .card { background:rgba(255,255,255,.1); border-color:var(--gold); color:#fff; }
+  .card h3 { margin:0 0 8px; color:var(--green-dark); font-size:1.02rem; }
+  .slide.cover .card h3 { color:var(--gold); }
+  .card ul { margin:0; padding-left:18px; line-height:1.5; font-size:.94rem; }
+  .lead { grid-column:1/-1; margin:0; color:var(--muted); font-size:1.05rem; }
+  .slide.cover .lead { color:var(--green-soft); }
+  .table-wrap { grid-column:1/-1; overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; background:#fff; border-radius:12px; overflow:hidden; border:1px solid #d5dfd9; }
+  th { background:var(--green); color:#fff; padding:10px; font-size:.9rem; }
+  td { padding:10px; text-align:center; border-top:1px solid #e4ece7; font-size:.9rem; }
+  td:first-child { text-align:left; font-weight:700; color:var(--navy); }
+  .code-block { grid-column:1/-1; margin:0; background:#14201b; color:#e6f4ea; border:1px solid var(--green); border-radius:12px; padding:14px 18px; font-family:Consolas,monospace; font-size:.85rem; overflow-x:auto; }
+  .notes { background:var(--green-soft); color:var(--green-dark); padding:12px 30px; font-size:.86rem; border-top:1px solid #d5dfd9; }
+  .controls { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:rgba(17,63,42,.96); color:#fff; padding:9px 16px; border-radius:99px; display:flex; align-items:center; gap:12px; border:1px solid var(--gold); }
+  .controls button { background:var(--green); color:#fff; border:1px solid rgba(255,255,255,.25); padding:6px 14px; border-radius:99px; cursor:pointer; font-weight:600; }
+  .controls button:hover { background:var(--gold); color:#111; }
+  @media print { body{background:#fff;} .controls{display:none;} .slide{display:flex!important; page-break-after:always; box-shadow:none;} }
 </style>
 </head>
 <body>
   <div class="deck">
-    
-    <section class="slide cover" data-index="1">
+    <section class="slide cover">
       <div class="slide-header">
         <span class="slide-num">01 / 14</span>
-        <h1>Tutor Virtual ESUCAR</h1>
+        <h1>ORDEN Y PATRIA
+Kotlin · Compose · MVVMFastAPI · PostgreSQL · Retrofit</h1>
       </div>
-      <div class="slide-body"><p class="lead">Plataforma Móvil Nativa MVVM + Microservicios para Acompañamiento Metodológico de Trabajos de Título</p><div class="card"><h3>Evaluación Final Transversal (EFT) · Defensa Técnica Individual (15 min · 80% del EFT)</h3><ul><li>Asignatura: DSY1105 — Desarrollo de Aplicaciones Móviles · Duoc UC</li><li>Integrantes: José Arturo Torres  |  Martín Hernández</li><li>Stack: Kotlin 2.0 · Jetpack Compose (Material 3) · MVVM · SQLite v7 · FastAPI + PostgreSQL · Retrofit · Media3 · JUnit/MockK (89.7% JaCoCo)</li></ul></div></div>
-      <div class="notes"><strong>Guion de defensa:</strong> GUION (0:00-0:45): Presentación personal, nombre del proyecto 'Tutor Virtual ESUCAR', necesidad real que resuelve para los alumnos y tutores de la Escuela de Suboficiales de Carabineros de Chile (ESUCAR) en su Trabajo de Título, y visión general de la solución integral móvil + microservicios + API externa.</div>
+      <div class="slide-body"><div class="visual-box"><img src="../app/src/main/res/drawable-nodpi/ic_launcher_art.jpg" alt="Ilustración slide 1" /></div><p class="lead">Tutor Virtual ESUCAR</p><p class="lead">Acompañamiento metodológico móvil para Trabajos de Título</p><div class="card"><h3>Evaluación Final Transversal · DSY1105 (Duoc UC)</h3><ul><li>José Arturo Torres  ·  Martín Hernández</li><li>Defensa Técnica Individual · 15 minutos</li></ul></div></div>
+      <div class="notes"><strong>Guion:</strong> 0:00–0:45 · Presentación personal, contexto real de ESUCAR (acompañamiento para Trabajos de Título) y panorama general de la app nativa + microservicios.</div>
     </section>
-    <section class="slide " data-index="2">
+    <section class="slide ">
       <div class="slide-header">
         <span class="slide-num">02 / 14</span>
-        <h1>1. Inicio del Proyecto y Configuración del Entorno</h1>
+        <h1>1. Entorno Técnico y Alcance</h1>
       </div>
-      <div class="slide-body"><p class="lead">Verificación de ejecución móvil, dependencias y backend activo</p><p class="lead">Entorno · Demo</p><div class="card"><h3>Configuración Móvil (Android Studio)</h3><ul><li>Lenguaje Kotlin 2.0.21 + Jetpack Compose BOM 2024.12.01 (Material 3).</li><li>SDK: minSdk = 26 (Android 8.0), compileSdk = 35, targetSdk = 35.</li><li>Gradle Wrapper 8.9 + AGP 8.6.1 + JDK 21 (gradlew ejecutable).</li><li>Emulador Android / Dispositivo físico con red a 10.0.2.2 (usesCleartextTraffic).</li><li>BuildConfig inyecta URLs de auth-service (8081), academic-service (8082) y Crossref.</li></ul></div><div class="card"><h3>Configuración Backend (Microservicios + BD)</h3><ul><li>2 Microservicios independientes en backend/ con FastAPI + SQLAlchemy.</li><li>auth-service (puerto 8081) + PostgreSQL 16 (o SQLite automático local).</li><li>academic-service (puerto 8082) + PostgreSQL 16 (o SQLite automático local).</li><li>Swagger UI interactivo disponible en /docs en ambos servicios.</li><li>Levantamiento en 1 comando con Docker Compose o Python 3.12 local.</li></ul></div><pre class="code-block"><code>Comandos de verificación en vivo durante la defensa
-# 1) Levantar Backend (PostgreSQL 16 + auth-service:8081 + academic-service:8082)cd backend &amp;&amp; docker compose up --build# 2) Compilar app, ejecutar 18 pruebas unitarias y generar reporte JaCoCo (89.7%)./gradlew testDebugUnitTest jacocoTestReport# 3) Generar APK Release firmado con keystore/tutor-virtual-release.jks./gradlew :app:assembleRelease</code></pre></div>
-      <div class="notes"><strong>Guion de defensa:</strong> GUION (0:45-2:00): Abrir Android Studio, mostrar el emulador o celular ejecutando Tutor Virtual ESUCAR. Explicar build.gradle.kts (JDK 21, Compose BOM, Retrofit, Media3, WorkManager, MockK, JaCoCo) y verificar los microservicios corriendo en puertos 8081 y 8082 con /health y /docs.</div>
+      <div class="slide-body"><p class="lead">Ejecución móvil + microservicios activos</p><p class="lead">Entorno · Demo</p><div class="kpi"><div class="kpi-val">API 26–35</div><div class="kpi-lbl">Kotlin 2.0 · Material 3</div></div><div class="kpi"><div class="kpi-val">4 Roles</div><div class="kpi-lbl">Privilegios diferenciados</div></div><div class="kpi"><div class="kpi-val">2 Servicios</div><div class="kpi-lbl">FastAPI + PostgreSQL 16</div></div><div class="kpi"><div class="kpi-val">89.7%</div><div class="kpi-lbl">Cobertura JaCoCo (18/18)</div></div><div class="card"><h3>App Móvil (Android Studio)</h3><ul><li>Gradle 8.9 + AGP 8.6.1 + JDK 21.</li><li>Jetpack Compose, Media3, WorkManager y Retrofit.</li><li>BuildConfig apunta a 10.0.2.2:8081 / 8082 y Crossref.</li></ul></div><div class="card"><h3>Backend en Vivo</h3><ul><li>auth-service (8081) y academic-service (8082).</li><li>Docker Compose con PostgreSQL 16 (o SQLite local).</li><li>Documentación Swagger interactiva en /docs.</li></ul></div><pre class="code-block"><code>Comandos de arranque en vivo
+cd backend &amp;&amp; docker compose up --build          # Microservicios + PostgreSQL./gradlew testDebugUnitTest jacocoTestReport     # 18 pruebas + reporte 89.7%./gradlew :app:assembleRelease                   # APK Release firmado (.jks)</code></pre></div>
+      <div class="notes"><strong>Guion:</strong> 0:45–2:00 · Mostrar Android Studio con el emulador ejecutando la app y verificar /health y /docs en puertos 8081 y 8082.</div>
     </section>
-    <section class="slide " data-index="3">
+    <section class="slide ">
       <div class="slide-header">
         <span class="slide-num">03 / 14</span>
-        <h1>2. Estructura del Proyecto y Arquitectura MVVM</h1>
+        <h1>2. Arquitectura MVVM + Clean</h1>
       </div>
-      <div class="slide-body"><p class="lead">Separación limpia de capas móviles y estructura del backend</p><p class="lead">IE 2.3.2 (5%)</p><div class="card"><h3>Capas MVVM en app/src/main/java/.../tutorvirtual/</h3><ul><li>Model (domain/model + domain/usecase): Entidades puras (UserProfile, UserRole, Deliverable, StageEvidence, ExternalArticle) y CalculateProgressUseCase.</li><li>Repository (domain/repository + data/repository): Interfaces desacopladas implementadas por HybridTutorRepository (Retrofit + SQLite v7) y RetrofitExternalResearchRepository.</li><li>ViewModel (ui/viewmodel + ui/state): AuthViewModel y TutorMainViewModel sin referencias a Context/Activity; exponen StateFlow inmutable (UDF) y SharedFlow de eventos.</li><li>Screens / Composables (ui/screens + ui/components): Vistas pasivas que observan estado con collectAsStateWithLifecycle() y emiten callbacks.</li><li>DI (di/AppContainer.kt): Inyección manual con ViewModelProvider.Factory.</li></ul></div><div class="card"><h3>Justificación de MVVM y Mantenibilidad</h3><ul><li>Desacopla reglas de negocio y validaciones de Jetpack Compose.</li><li>Permite testear ViewModels y Repositories con JUnit/MockK sin emulador.</li><li>Facilita cambiar fuentes de datos (SQLite ↔ Microservicios) sin tocar la UI.</li></ul></div><div class="card"><h3>Estructura del Backend (backend/)</h3><ul><li>auth-service/app/: models.py (UserEntity), schemas.py (Pydantic), security.py (PBKDF2), database.py, main.py (rutas /api/auth/* y /api/users/*).</li><li>academic-service/app/: models.py (Deliverable, Topic, Note, Checklist, Faq), schemas.py, database.py, main.py (rutas CRUD /api/*).</li><li>docker-compose.yml: Orquestación de 2 bases PostgreSQL 16 + 2 microservicios.</li></ul></div></div>
-      <div class="notes"><strong>Guion de defensa:</strong> GUION (2:00-3:30): Mostrar en el árbol de Android Studio los paquetes domain/, data/, di/ y ui/. Explicar el flujo unidireccional: View -> ViewModel -> Repository -> SQLite/Retrofit -> StateFlow -> View. Mostrar también backend/auth-service y backend/academic-service con sus entidades, esquemas y rutas.</div>
+      <div class="slide-body"><p class="lead">Flujo unidireccional de datos (UDF) desacoplado</p><p class="lead">IE 2.3.2 (5%)</p><div class="kpi"><div class="kpi-val">VIEW</div><div class="kpi-lbl">Compose ScreenscollectAsStateWithLifecycle</div></div><div class="kpi"><div class="kpi-val">VIEWMODEL</div><div class="kpi-lbl">AuthViewModelTutorMainViewModel</div></div><div class="kpi"><div class="kpi-val">DOMAIN</div><div class="kpi-lbl">Models · InterfacesCalculateProgressUseCase</div></div><div class="kpi"><div class="kpi-val">DATA</div><div class="kpi-lbl">HybridRepositorySQLite v7 + Retrofit</div></div><div class="card"><h3>¿Por qué MVVM?</h3><ul><li>ViewModels sin referencias a Context ni Activity.</li><li>Validaciones y reglas 100% fuera de la UI.</li><li>Inyección de dependencias con AppContainer.</li><li>Permite pruebas unitarias rápidas sin emulador.</li></ul></div><div class="card"><h3>Estructura Backend (backend/)</h3><ul><li>models.py → Entidades ORM SQLAlchemy.</li><li>schemas.py → Validación Pydantic.</li><li>security.py → Hashing PBKDF2-SHA256.</li><li>main.py → Controladores y rutas REST.</li></ul></div></div>
+      <div class="notes"><strong>Guion:</strong> 2:00–3:30 · Mostrar paquetes domain/, data/, di/ y ui/ en Android Studio y la estructura equivalente del backend.</div>
     </section>
-    <section class="slide " data-index="4">
+    <section class="slide ">
       <div class="slide-header">
         <span class="slide-num">04 / 14</span>
-        <h1>3. Diseño Visual, Material Design 3 y Usabilidad</h1>
+        <h1>3. Diseño Visual y Material Design 3</h1>
       </div>
-      <div class="slide-body"><p class="lead">Identidad institucional anti-fatiga visual y navegación fluida</p><p class="lead">IE 3.1.1 (5%)</p><div class="card"><h3>Paleta Institucional Anti-Fatiga (InstitutionalTheme.kt)</h3><ul><li>Verde Institucional (#1B5E3F) y Verde Oscuro (#113F2A) para acciones primarias y jerarquía.</li><li>Fondo suave (#F6F8F6) y superficies verdes tenues (#EAF2ED) que reducen fatiga visual en lectura académica.</li><li>Azul Navy (#1F4768) para diferenciación de módulos de apoyo (Radio, Crossref, Admin).</li><li>Ícono adaptativo propio del APK (mipmap-anydpi-v26) y banner institucional.</li></ul></div><div class="card"><h3>Material Design 3, Accesibilidad y Adaptabilidad</h3><ul><li>Componentes Material 3: Scaffold, TopAppBar, Card, FilterChip, ExposedDropdownMenuBox, AlertDialog, LinearProgressIndicator.</li><li>Edge-to-Edge con enableEdgeToEdge(), WindowInsets.safeDrawing y navigationBarsPadding().</li><li>Contraste alto en etiquetas de estado (StatusBadge, UrgencyBadge) y soporte visual en errores.</li><li>Navegación fluida en NavHost: Dashboard, Guía, Detalle de Etapa, Estudio, FAQ, Hitos y Noticias.</li></ul></div><div class="card"><h3>Pantallas Funcionales y Flujo de Usuario</h3><ul><li>LoginScreen: Acceso unificado @esucar.cl / @carabineros.cl, selector de 4 roles, recuperación de contraseña y acceso demo por rol.</li><li>DashboardScreen: Progreso ponderado en tiempo real, accesos rápidos (Radio, Noticias, Museo), registro inmutable de temas y Panel Admin.</li><li>GuideScreen &amp; StageDetailScreen: 5 etapas metodológicas con checklist, bitácora persistente y captura de evidencias (cámara + documentos).</li><li>StudyToolsScreen, FaqScreen, DeliverablesScreen &amp; NewsScreen: Pomodoro 25/5, Generador APA 7, Buscador Crossref, FAQ filtrable y CRUD de hitos.</li></ul></div></div>
-      <div class="notes"><strong>Guion de defensa:</strong> GUION (3:30-4:30): Navegar por todas las pantallas en la app en vivo. Justificar la paleta anti-fatiga visual para estudiantes que redactan su tesis, el uso de Material 3 y Edge-to-Edge para evitar solapamientos con barras del sistema.</div>
+      <div class="slide-body"><p class="lead">Identidad institucional ESUCAR anti-fatiga visual</p><p class="lead">IE 3.1.1 (5%)</p><div class="kpi"><div class="kpi-val">Verde ESUCAR</div><div class="kpi-lbl">#1B5E3F</div></div><div class="kpi"><div class="kpi-val">Verde Oscuro</div><div class="kpi-lbl">#113F2A</div></div><div class="kpi"><div class="kpi-val">Azul Navy</div><div class="kpi-lbl">#1F4768</div></div><div class="kpi"><div class="kpi-val">Dorado Acento</div><div class="kpi-lbl">#C59B27</div></div><div class="kpi"><div class="kpi-val">Fondo Anti-Fatiga</div><div class="kpi-lbl">#F6F8F6</div></div><div class="card"><h3>Usabilidad y Accesibilidad</h3><ul><li>Material 3: Scaffold, Cards, Chips y Dropdowns.</li><li>Edge-to-Edge con WindowInsets.safeDrawing.</li><li>Badges de alto contraste para urgencia y estado.</li><li>Ícono adaptativo propio (mipmap-anydpi-v26).</li></ul></div><div class="card"><h3>Navegación Fluida (7 Pantallas)</h3><ul><li>Login / Registro / Recuperación de contraseña.</li><li>Dashboard (progreso, temas y accesos rápidos).</li><li>Guía metodológica + Detalle de etapa.</li><li>Estudio (Pomodoro + APA + Crossref), FAQ, Hitos y Noticias.</li></ul></div></div>
+      <div class="notes"><strong>Guion:</strong> 3:30–4:30 · Mostrar la app en vivo navegando por todas las pantallas. Justificar la paleta anti-fatiga para largas jornadas de lectura/redacción.</div>
     </section>
-    <section class="slide " data-index="5">
+    <section class="slide ">
       <div class="slide-header">
         <span class="slide-num">05 / 14</span>
-        <h1>4. Formularios, Validaciones Desacopladas y 4 Roles</h1>
+        <h1>4. Formularios Validados y 4 Roles</h1>
       </div>
-      <div class="slide-body"><p class="lead">Validación en UiState/ViewModel + privilegios diferenciados por rol</p><p class="lead">IE 3.1.1 · IE 3.1.3</p><div class="card"><h3>Validaciones Fuera de la UI (AuthUiState & MainUiState)</h3><ul><li>Login / Registro: correo institucional (@esucar.cl / @carabineros.cl), contraseña &gt;= 8 chars, coincidencia de contraseñas, nombres &gt;= 2 letras, tema &gt;= 4 chars.</li><li>Recuperación de contraseña (PasswordRecoveryUiState): correo válido, código institucional ESUCAR-2026 y nueva contraseña confirmada.</li><li>Formularios internos: Perfil, Nuevo Tema, Crear/Editar Hito y Nueva FAQ.</li><li>Retroalimentación visual: isError + supportingText + íconos ErrorOutline / Error / CheckCircle.</li></ul></div><div class="card"><h3>4 Roles de Usuario con Privilegios Diferenciados</h3><ul><li>1. ESTUDIANTE: Gestiona hitos propios (sin aprobar), checklist, notas, evidencias y herramientas de estudio.</li><li>2. PROFESOR TUTOR: Aprueba hitos académicos (DeliverableStatus.APPROVED) además de funciones base.</li><li>3. COORDINADOR: Aprueba hitos + publica nuevas Preguntas Frecuentes (botón '+ Nueva FAQ').</li><li>4. ADMINISTRADOR: Acceso total + Panel de Administración de Usuarios y cambio de roles.</li></ul></div><pre class="code-block"><code>Reglas de privilegios encapsuladas en dominio (AuthModels.kt)
-enum class UserRole(val label: String, val canApproveDeliverables: Boolean, val canManageFaqs: Boolean, val canManageUsers: Boolean) {    ESTUDIANTE("Estudiante", false, false, false),       TUTOR("Profesor Tutor", true, false, false),    COORDINADOR("Coordinador", true, true, false),       ADMINISTRADOR("Administrador", true, true, true);    fun allowedDeliverableStatuses() = if (canApproveDeliverables) DeliverableStatus.entries else listOf(TODO, IN_PROGRESS, SUBMITTED)}</code></pre></div>
-      <div class="notes"><strong>Guion de defensa:</strong> GUION (4:30-5:45): En vivo, intentar enviar el formulario de registro o recuperación con datos vacíos/inválidos para mostrar los íconos rojos y mensajes de error. Luego mostrar la diferencia real entre iniciar sesión como Estudiante (no puede aprobar hitos) vs Tutor/Coordinador/Administrador.</div>
+      <div class="slide-body"><p class="lead">Validación fuera de la UI + matriz de privilegios</p><p class="lead">IE 3.1.1 · IE 3.1.3</p><div class="table-wrap"><table><tr><th>Rol Institucional</th><th>Dominio por defecto</th><th>Aprobar Hitos</th><th>Publicar FAQs</th><th>Gestionar Usuarios</th></tr><tr><td>Estudiante</td><td>@esucar.cl</td><td>—</td><td>—</td><td>—</td></tr><tr><td>Profesor Tutor</td><td>@carabineros.cl</td><td>✓</td><td>—</td><td>—</td></tr><tr><td>Coordinador</td><td>@esucar.cl</td><td>✓</td><td>✓</td><td>—</td></tr><tr><td>Administrador</td><td>@carabineros.cl</td><td>✓</td><td>✓</td><td>✓</td></tr></table></div><div class="card"><h3>Validaciones Desacopladas (UiState)</h3><ul><li>Correo @esucar.cl / @carabineros.cl y clave &gt;= 8 chars.</li><li>Retroalimentación visual: íconos ErrorOutline / CheckCircle.</li><li>Recuperación de contraseña con código ESUCAR-2026.</li></ul></div><div class="card"><h3>Acceso Demo Rápido en Defensa</h3><ul><li>Botones directos en Login para probar los 4 roles.</li><li>Estudiante no ve estado 'Aprobado' en hitos.</li><li>Administrador desbloquea Panel de Usuarios.</li></ul></div></div>
+      <div class="notes"><strong>Guion:</strong> 4:30–5:45 · Probar en vivo validaciones erróneas (íconos rojos + mensajes) y demostrar el cambio de privilegios entre Estudiante, Tutor, Coordinador y Administrador.</div>
     </section>
-    <section class="slide " data-index="6">
+    <section class="slide ">
       <div class="slide-header">
         <span class="slide-num">06 / 14</span>
-        <h1>5. Gestión de Estado, Animaciones y Excepciones</h1>
+        <h1>5. Estado Reactivo, Animaciones y Excepciones</h1>
       </div>
-      <div class="slide-body"><p class="lead">StateFlow reactivo, transiciones suaves y captura segura de errores</p><p class="lead">IE 1.3.1 (4%)</p><div class="card"><h3>Estado Reactivo (StateFlow / SharedFlow)</h3><ul><li>AuthViewModel y TutorMainViewModel actualizan estado de forma atómica con _uiState.update { ... }.</li><li>Estructuras if y when controlan dinámicamente Login vs App principal, campos condicionales (grado policial) y badges de estado.</li><li>Eventos one-shot (ShowToast, OpenExternalUrl, CopyToClipboard, permisos) manejados vía SharedFlow sin re-dispararse al rotar.</li></ul></div><div class="card"><h3>Animaciones Funcionales (Compose Animation)</h3><ul><li>animateFloatAsState: barra de progreso general del Trabajo de Título en DashboardScreen.</li><li>AnimatedVisibility (fadeIn + slideInVertically): bienvenida, despliegue de grado policial en Login, acordeón de FAQs.</li><li>GlobalLoadingOverlay (fadeIn/fadeOut) y MiniRadioBar animado para retroalimentación clara al usuario.</li></ul></div><pre class="code-block"><code>Manejo explícito de excepciones específicas (IE 1.3.1) — SqliteTutorRepository.kt &amp; AuthViewModel.kt
-// Captura diferenciada de SQLiteConstraintException y SQLiteException con respuesta tipada (AuthResult)try {    val userId = db.insertOrThrow("users", null, values)    setCurrentSession(userId)    AuthResult.Success(loggedProfile)} catch (_: SQLiteConstraintException) {    AuthResult.EmailAlreadyRegistered   // Muestra feedback claro en la UI: "Este correo ya está registrado"} catch (_: SQLiteException) {    AuthResult.PersistenceError         // Feedback controlado: "No fue posible acceder a la base de datos"}</code></pre></div>
-      <div class="notes"><strong>Guion de defensa:</strong> GUION (5:45-6:45): Explicar cómo StateFlow actualiza el % de progreso al marcar un checkbox en la Guía o aprobar un hito. Destacar las animaciones (progreso, GlobalLoadingOverlay, MiniRadioBar) y mostrar el bloque try-catch en SqliteTutorRepository.kt demostrando el error controlado al registrar un correo repetido.</div>
+      <div class="slide-body"><p class="lead">Control de errores tipado y retroalimentación fluida</p><p class="lead">IE 1.3.1 (4%)</p><div class="card"><h3>StateFlow + SharedFlow</h3><ul><li>Estado único inmutable por pantalla.</li><li>Estructuras if / when reactivas.</li><li>Eventos one-shot sin duplicados.</li></ul></div><div class="card"><h3>Animaciones Compose</h3><ul><li>animateFloatAsState en progreso.</li><li>AnimatedVisibility en formularios y FAQ.</li><li>GlobalLoadingOverlay y MiniRadioBar.</li></ul></div><div class="card"><h3>Excepciones Controladas</h3><ul><li>SQLiteConstraintException → correo duplicado.</li><li>SQLiteException → PersistenceError.</li><li>Mensajes claros en la UI (AuthResult).</li></ul></div><pre class="code-block"><code>Captura tipada de excepciones — SqliteTutorRepository.kt
+try {    val userId = db.insertOrThrow("users", null, values)    setCurrentSession(userId); AuthResult.Success(loggedProfile)} catch (_: SQLiteConstraintException) {    AuthResult.EmailAlreadyRegistered     // UI: "Este correo ya está registrado."} catch (_: SQLiteException) {    AuthResult.PersistenceError           // UI: "No fue posible acceder a la base de datos."}</code></pre></div>
+      <div class="notes"><strong>Guion:</strong> 5:45–6:45 · Mostrar la barra de progreso animada en vivo, explicar StateFlow/when y provocar un registro duplicado para demostrar el try-catch controlado.</div>
     </section>
-    <section class="slide " data-index="7">
+    <section class="slide ">
       <div class="slide-header">
         <span class="slide-num">07 / 14</span>
         <h1>6. Persistencia Local (SQLite v7) y Seguridad</h1>
       </div>
-      <div class="slide-body"><p class="lead">Almacenamiento local offline-first diferenciado de la BD remota</p><p class="lead">IE 2.3.1 (5%)</p><div class="card"><h3>Base de Datos Local SQLite v7 (TutorDatabaseHelper.kt)</h3><ul><li>7 tablas estructuradas: users, current_session, deliverables, checklist_items, stage_notes, project_topics, stage_evidences y custom_faqs.</li><li>Migraciones seguras en onUpgrade() preservando datos previos.</li><li>Transacciones atómicas (beginTransaction / setTransactionSuccessful) en saveDeliverables y saveChecklist.</li><li>Seguridad criptográfica (PasswordHasher.kt): PBKDF2WithHmacSHA256 (120.000 iteraciones, salt SecureRandom 16 bytes, comparación constante MessageDigest.isEqual).</li></ul></div><div class="card"><h3>Diferenciación Local vs. Remoto (Justificación)</h3><ul><li>Local (SQLite v7): Garantiza operación 100% offline-first, sesión activa, caché de lectura rápida y persistencia de evidencias fotográficas locales.</li><li>Remoto (Microservicios + PostgreSQL): Fuente centralizada multi-usuario para autenticación, roles y sincronización CRUD en tiempo real.</li><li>HybridTutorRepository coordina ambas capas de forma transparente para el ViewModel.</li></ul></div><pre class="code-block"><code>Operación CRUD local persistente (SqliteTutorRepository.kt)
-override fun saveStageEvidence(evidence: StageEvidence) {    database.writableDatabase.insertWithOnConflict("stage_evidences", null, ContentValues().apply {        put("stage_id", evidence.stageId); put("photo_path", evidence.photoPath); put("document_name", evidence.documentName)    }, SQLiteDatabase.CONFLICT_REPLACE)}</code></pre></div>
-      <div class="notes"><strong>Guion de defensa:</strong> GUION (6:45-7:45): Mostrar TutorDatabaseHelper.kt y SqliteTutorRepository.kt. En la app, crear un hito o agregar un tema de proyecto, cerrar/reabrir la pantalla y demostrar que persiste en SQLite. Explicar por qué los datos locales y remotos están separados.</div>
+      <div class="slide-body"><p class="lead">Respaldo offline-first + cifrado PBKDF2-SHA256</p><p class="lead">IE 2.3.1 (5%)</p><div class="kpi"><div class="kpi-val">7 Tablas</div><div class="kpi-lbl">Esquema SQLite v7 con migraciones</div></div><div class="kpi"><div class="kpi-val">120.000</div><div class="kpi-lbl">Iteraciones PBKDF2-HMAC-SHA256</div></div><div class="kpi"><div class="kpi-val">100%</div><div class="kpi-lbl">Operación Offline-First garantizada</div></div><div class="card"><h3>Qué se Guarda Localmente</h3><ul><li>users &amp; current_session (credenciales hasheadas).</li><li>deliverables, checklist_items y stage_notes.</li><li>project_topics (registro inmutable).</li><li>stage_evidences (rutas de fotos y adjuntos) y custom_faqs.</li></ul></div><div class="card"><h3>Local vs. Remoto (HybridTutorRepository)</h3><ul><li>Local: velocidad instantánea y continuidad sin internet.</li><li>Remoto: sincronización centralizada con microservicios.</li><li>Transacciones atómicas (beginTransaction) sin corrupción.</li></ul></div></div>
+      <div class="notes"><strong>Guion:</strong> 6:45–7:45 · Mostrar TutorDatabaseHelper.kt (v7) y demostrar en vivo guardar un hito o nota, salir y volver para comprobar persistencia local.</div>
     </section>
-    <section class="slide " data-index="8">
+    <section class="slide ">
       <div class="slide-header">
         <span class="slide-num">08 / 14</span>
-        <h1>7. Recursos Nativos del Dispositivo y Permisos</h1>
+        <h1>7. Recursos Nativos y Permisos Seguros</h1>
       </div>
-      <div class="slide-body"><p class="lead">Integración segura de Cámara, Notificaciones, Audio Media3 y SAF</p><p class="lead">IE 2.4.1 · IE 2.4.2 (10%)</p><div class="card"><h3>Recurso Nativo 1: Cámara + Almacenamiento Interno</h3><ul><li>Permiso CAMERA declarado en AndroidManifest.xml + solicitud en runtime con ActivityResultContracts.RequestPermission().</li><li>Captura mediante ActivityResultContracts.TakePicturePreview() en StageDetailScreen (GuideScreen.kt).</li><li>La foto se guarda en context.filesDir (evidence_{stageId}.png) y su ruta se persiste en SQLite vía ViewModel.</li><li>Ajuste visual en UI: Image con fillMaxWidth(), height(160.dp), RoundedCornerShape(12.dp) y ContentScale.Crop.</li></ul></div><div class="card"><h3>Recurso Nativo 2: Notificaciones + Foreground Service</h3><ul><li>Permiso POST_NOTIFICATIONS con validación runtime para Android 13+ (Build.VERSION_CODES.TIRAMISU).</li><li>Recordatorios periódicos diarios con WorkManager (DeadlineReminderWorker.kt) y notificación manual inmediata.</li><li>Radio Carabineros en segundo plano con Media3 (RadioPlaybackService + notificación persistente Play/Pause).</li><li>Adicionales: ClipboardManager (copiar citas APA 7) y OpenDocument (adjuntar PDFs/imágenes).</li></ul></div><pre class="code-block"><code>Verificación segura de permisos y captura en tiempo real (GuideScreen.kt)
-Button(onClick = {    if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {        camera.launch(null)    } else {        cameraPermission.launch(Manifest.permission.CAMERA)    }}) { Icon(Icons.Default.CameraAlt, null); Text("Cámara") }</code></pre></div>
-      <div class="notes"><strong>Guion de defensa:</strong> GUION (7:45-8:45): Demostrar en vivo en StageDetailScreen la toma de fotografía con la cámara (y cómo queda redondeada y persistida al volver atrás) y activar el botón de recordatorios en Hitos para disparar la notificación nativa con solicitud de permiso.</div>
+      <div class="slide-body"><div class="visual-box"><img src="assets/native_features.jpg" alt="Ilustración slide 8" /></div><p class="lead">Cámara, Notificaciones, Audio Media3 y Selector SAF</p><p class="lead">IE 2.4.1 · IE 2.4.2 (10%)</p><div class="card"><h3>Cámara + Almacenamiento Interno</h3><ul><li>Permiso CAMERA validado en runtime.</li><li>TakePicturePreview() guarda PNG en context.filesDir.</li><li>UI pulida: RoundedCornerShape(12.dp) + ContentScale.Crop.</li></ul></div><div class="card"><h3>Notificaciones + Media3 + Utilidades</h3><ul><li>Permiso POST_NOTIFICATIONS en Android 13+ (TIRAMISU).</li><li>WorkManager diario + Foreground Service Radio Media3.</li><li>Extras: ClipboardManager (APA 7) y OpenDocument (PDF).</li></ul></div><pre class="code-block"><code>Permisos en AndroidManifest.xml
+CAMERA · POST_NOTIFICATIONS · FOREGROUND_SERVICE_MEDIA_PLAYBACK</code></pre></div>
+      <div class="notes"><strong>Guion:</strong> 7:45–8:45 · En vivo en StageDetailScreen tomar una foto (persiste en SQLite) y disparar el recordatorio de hitos para ver la notificación nativa.</div>
     </section>
-    <section class="slide " data-index="9">
+    <section class="slide ">
       <div class="slide-header">
         <span class="slide-num">09 / 14</span>
         <h1>8. Microservicios Propios e Integración CRUD</h1>
       </div>
-      <div class="slide-body"><p class="lead">Dos microservicios REST con PostgreSQL consumidos vía Retrofit</p><p class="lead">IE 3.1.2 (7%) · IE 3.1.4</p><div class="card"><h3>Microservicio 1: auth-service (Puerto 8081)</h3><ul><li>Entidad: UserEntity (email único, nombres, rol, grado, hash/salt PBKDF2).</li><li>POST /api/auth/register · POST /api/auth/login · POST /api/auth/recover-password.</li><li>GET /api/users · PUT /api/users/{email} · DELETE /api/users/{email}.</li><li>Seed automático de 4 cuentas (Estudiante, Tutor, Coordinador, Administrador).</li></ul></div><div class="card"><h3>Microservicio 2: academic-service (Puerto 8082)</h3><ul><li>Entidades: DeliverableEntity, ProjectTopicEntity, StageNoteEntity, ChecklistItemEntity, FaqEntity.</li><li>CRUD Hitos: GET / POST / PUT / PATCH / DELETE en /api/deliverables.</li><li>Temas: GET / POST / DELETE en /api/topics · Notas y Checklist en /api/stages/{id}/*.</li><li>FAQs institucionales: GET / POST en /api/faqs.</li></ul></div><pre class="code-block"><code>Integración Retrofit desde la App Móvil (AuthApiService.kt &amp; AcademicApiService.kt)
-interface AcademicApiService {    @GET("api/deliverables")              fun getDeliverables(): Call&lt;List&lt;DeliverableDto&gt;&gt;    @POST("api/deliverables")             fun upsertDeliverable(@Body dto: DeliverableDto): Call&lt;DeliverableDto&gt;    @DELETE("api/deliverables/{id}")      fun deleteDeliverable(@Path("id") id: String): Call&lt;Unit&gt;    @POST("api/topics")                   fun createTopic(@Body dto: ProjectTopicDto): Call&lt;ProjectTopicDto&gt;    @PUT("api/stages/{stageId}/notes")    fun saveStageNote(@Path("stageId") stageId: String, @Body dto: StageNoteDto): Call&lt;Map&lt;String, String&gt;&gt;}</code></pre></div>
-      <div class="notes"><strong>Guion de defensa:</strong> GUION (8:45-10:00): Mostrar ambos microservicios en backend/, abrir Swagger (/docs) y demostrar una operación CRUD en vivo desde la app (crear o editar un hito o tema) verificando la sincronización en el endpoint REST y su respaldo en HybridTutorRepository.</div>
+      <div class="slide-body"><div class="visual-box"><img src="assets/microservices_arch.jpg" alt="Ilustración slide 9" /></div><p class="lead">Dos servicios REST (FastAPI + PostgreSQL) vía Retrofit</p><p class="lead">IE 3.1.2 (7%) · IE 3.1.4</p><div class="card"><h3>auth-service (:8081)</h3><ul><li>POST /api/auth/register · /login · /recover-password</li><li>GET / PUT / DELETE /api/users/{email}</li><li>Seed automático de 4 usuarios (1 por rol).</li></ul></div><div class="card"><h3>academic-service (:8082)</h3><ul><li>CRUD /api/deliverables y PATCH /{id}/status</li><li>GET / POST / DELETE /api/topics</li><li>PUT /api/stages/{id}/notes · /checklist · /api/faqs</li></ul></div><pre class="code-block"><code>Integración Retrofit — HybridTutorRepository.kt
+authApi.login(...) · academicApi.upsertDeliverable(...)// Sincroniza remoto y respalda automáticamente en SQLite v7</code></pre></div>
+      <div class="notes"><strong>Guion:</strong> 8:45–10:00 · Abrir Swagger (/docs) de puertos 8081 y 8082, mostrar entidades y ejecutar un CRUD real desde la app móvil.</div>
     </section>
-    <section class="slide " data-index="10">
+    <section class="slide ">
       <div class="slide-header">
         <span class="slide-num">10 / 14</span>
-        <h1>9. Consumo de API Externa Pública vía Retrofit</h1>
+        <h1>9. Consumo de API Externa vía Retrofit</h1>
       </div>
-      <div class="slide-body"><p class="lead">Crossref Academic Works API integrada al Generador APA 7</p><p class="lead">API Externa · Retrofit</p><div class="card"><h3>Arquitectura Aislada de la API Externa</h3><ul><li>API pública: Crossref Academic Works (https://api.crossref.org/works).</li><li>Cliente Retrofit independiente (RetrofitClientFactory.createExternalResearchApi) con OkHttp timeout de 10s.</li><li>Repositorio dedicado: RetrofitExternalResearchRepository (implementa ExternalResearchRepository).</li><li>Diferencia clave: solo lectura de literatura académica externa; nunca sobrescribe ni interfiere con SQLite ni con los microservicios propios.</li></ul></div><div class="card"><h3>Integración Visual en StudyToolsScreen</h3><ul><li>Tarjeta 'Buscador Académico en Vivo (API Crossref)' integrada en la pestaña Estudio.</li><li>Manejo completo de estados en ExternalSearchUiState: isSearching (spinner), articles, errorMessage.</li><li>Botón 'Cargar en APA 7' en cada resultado: transfiere autor, año, título y fuente al Generador de Citas APA 7 en 1 toque.</li></ul></div><pre class="code-block"><code>Interfaz Retrofit y mapeo DTO → Dominio (ExternalResearchApiService.kt)
-interface ExternalResearchApiService {    @GET("works")    suspend fun searchWorks(@Query("query") query: String, @Query("rows") rows: Int = 6): CrossrefWorksResponse}// Uso en TutorMainViewModel:val result = withContext(ioDispatcher) { externalResearchRepository.searchArticles(query) }</code></pre></div>
-      <div class="notes"><strong>Guion de defensa:</strong> GUION (10:00-11:00): En vivo en StudyToolsScreen, buscar 'seguridad pública' en el Buscador Crossref, mostrar los artículos reales obtenidos vía Retrofit y tocar 'Cargar en APA 7' para evidenciar la integración visual coherente.</div>
+      <div class="slide-body"><p class="lead">Crossref Academic Works integrada al Generador APA 7</p><p class="lead">API Externa · Retrofit</p><div class="kpi"><div class="kpi-val">StudyToolsScreen</div><div class="kpi-lbl">Usuario busca temaej. 'seguridad pública'</div></div><div class="kpi"><div class="kpi-val">Retrofit Service</div><div class="kpi-lbl">GET api.crossref.org/works?query=...</div></div><div class="kpi"><div class="kpi-val">Mapper DTO</div><div class="kpi-lbl">CrossrefItem →ExternalArticle</div></div><div class="kpi"><div class="kpi-val">Generador APA 7</div><div class="kpi-lbl">Autocompletadoen 1 toque</div></div><div class="card"><h3>Separación sin Interferencias</h3><ul><li>Cliente Retrofit dedicado (timeout 10s).</li><li>Estado aislado en ExternalSearchUiState.</li><li>No altera datos de SQLite ni microservicios propios.</li></ul></div><pre class="code-block"><code>ExternalResearchApiService.kt
+interface ExternalResearchApiService {    @GET("works")    suspend fun searchWorks(        @Query("query") query: String,        @Query("rows") rows: Int = 6    ): CrossrefWorksResponse}</code></pre></div>
+      <div class="notes"><strong>Guion:</strong> 10:00–11:00 · En StudyToolsScreen buscar un término real en Crossref API y presionar 'Cargar en APA 7' para mostrar la integración visual.</div>
     </section>
-    <section class="slide " data-index="11">
+    <section class="slide ">
       <div class="slide-header">
         <span class="slide-num">11 / 14</span>
-        <h1>10. Pruebas Unitarias y Cobertura JaCoCo (89.7%)</h1>
+        <h1>10. Pruebas Unitarias y Cobertura JaCoCo</h1>
       </div>
-      <div class="slide-body"><p class="lead">18 pruebas funcionales en verde con JUnit 4, MockK y Coroutines Test</p><p class="lead">IE 3.2.1 · IE 3.2.2 (20%)</p><div class="card"><h3>Suite de Pruebas Implementada (18/18 PASS)</h3><ul><li>ProgressCalculatorTest.kt: cálculo ponderado de hitos y checklists (100% cobertura).</li><li>StudyToolsTest.kt: 4 roles y privilegios, correos institucionales RFC, citas APA 7 y cálculo de urgencias (98.7%).</li><li>MvvmViewModelTest.kt: AuthViewModel (login, registro, errores, recuperación) y TutorMainViewModel (privilegios, CRUD, evidencias, Pomodoro, Crossref, Radio) (88.1%).</li><li>RemoteAndHybridRepositoryTest.kt (MockK): mockea AuthApiService, AcademicApiService y ExternalResearchApiService.</li></ul></div><div class="card"><h3>Aporte a Calidad, Seguridad y Mantenibilidad</h3><ul><li>Cobertura JaCoCo verificada: 89.7% Líneas (1594/1777) · 83.4% Instrucciones · 89.0% Clases (supera el 80% exigido).</li><li>Valida reglas de seguridad (privilegios por rol, contraseñas &gt;= 8 chars, código de recuperación) antes de llegar a producción.</li><li>MockK y Fakes permiten ejecutar las pruebas en milisegundos sin depender de red ni base de datos real.</li></ul></div><pre class="code-block"><code>Ejecución en vivo de pruebas y reporte de cobertura
-./gradlew testDebugUnitTest jacocoTestReport# Resultado verificado:# 18 tests completed, 0 failed  |  TOTAL LINE: 1594/1777 (89.7%)  |  TOTAL INSTRUCTION: 13369/16032 (83.4%)# Reporte HTML: app/build/reports/jacoco/jacocoTestReport/html/index.html</code></pre></div>
-      <div class="notes"><strong>Guion de defensa:</strong> GUION (11:00-12:15): Ejecutar en vivo una prueba unitaria desde Android Studio o terminal (./gradlew testDebugUnitTest). Explicar RemoteAndHybridRepositoryTest.kt: qué se mockea con mockk<ExternalResearchApiService>() y coEvery { ... }, qué resultado se valida con assertEquals y abrir el reporte HTML de JaCoCo mostrando 89.7%.</div>
+      <div class="slide-body"><div class="visual-box"><img src="assets/qa_security_apk.jpg" alt="Ilustración slide 11" /></div><p class="lead">Calidad verificada con JUnit 4, MockK y Coroutines Test</p><p class="lead">IE 3.2.1 · IE 3.2.2 (20%)</p><div class="kpi"><div class="kpi-val">89.7%</div><div class="kpi-lbl">Líneas cubiertas (Meta 80%)</div></div><div class="kpi"><div class="kpi-val">18 / 18</div><div class="kpi-lbl">Tests en verde</div></div><div class="kpi"><div class="kpi-val">88.1%</div><div class="kpi-lbl">ViewModels cubiertos</div></div><div class="card"><h3>Módulos Testeados y Mocking</h3><ul><li>ProgressCalculatorTest (100%) y StudyToolsTest (98.7%).</li><li>MvvmViewModelTest: AuthViewModel + TutorMainViewModel con UnconfinedTestDispatcher.</li><li>RemoteAndHybridRepositoryTest: MockK sobre AuthApi, AcademicApi y CrossrefApi.</li></ul></div><pre class="code-block"><code>Ejecución en vivo durante la defensa
+./gradlew testDebugUnitTest jacocoTestReport# TOTAL LINE: 1594/1777 (89.7%)  |  TOTAL INSTRUCTION: 83.4%  |  TOTAL CLASS: 89.0%</code></pre></div>
+      <div class="notes"><strong>Guion:</strong> 11:00–12:15 · Ejecutar ./gradlew testDebugUnitTest en vivo, explicar qué mockea MockK en RemoteAndHybridRepositoryTest y abrir el reporte HTML JaCoCo.</div>
     </section>
-    <section class="slide " data-index="12">
+    <section class="slide ">
       <div class="slide-header">
         <span class="slide-num">12 / 14</span>
-        <h1>11. Firma Digital (.jks) y Generación del APK</h1>
+        <h1>11. Firma Digital (.jks) y APK Release</h1>
       </div>
-      <div class="slide-body"><p class="lead">Proceso reproducible para distribución en dispositivos reales</p><p class="lead">IE 3.3.1 (5%)</p><pre class="code-block"><code>Paso a Paso Técnico de la Firma
-•  1. Generación de certificado RSA 2048 bits con keytool en keystore/tutor-virtual-release.jks (alias: tutorvirtual, validez 10.000 días).
-•  2. Configuración de signingConfigs.create("release") y buildTypes.release en app/build.gradle.kts.
-•  3. Compilación de release firmado con ./gradlew :app:assembleRelease.
-•  4. Verificación criptográfica con apksigner verify --print-certs y copia a release/TutorVirtualESUCAR-signed.apk.</code></pre><div class="card"><h3>Importancia para Publicación Real</h3><ul><li>Android exige firma digital válida (V1/V2/V3) para instalar en dispositivos físicos o publicar en Google Play.</li><li>Garantiza integridad del paquete (nadie alteró el código) y autenticidad del desarrollador.</li><li>Permite actualizaciones seguras conservando la base de datos SQLite del usuario.</li></ul></div><pre class="code-block"><code>Configuración en app/build.gradle.kts y verificación apksigner
-signingConfigs {    create("release") {        storeFile = file("${rootDir}/keystore/tutor-virtual-release.jks")        keyAlias = "tutorvirtual"   // storePassword &amp; keyPassword parametrizados vía gradle properties    }}// Verificación real: Signer #1 DN: CN=Tutor Virtual ESUCAR, OU=DSY1105, O=ESUCAR DuocUC, L=Santiago, C=CL</code></pre></div>
-      <div class="notes"><strong>Guion de defensa:</strong> GUION (12:15-13:00): Mostrar físicamente en el repositorio keystore/tutor-virtual-release.jks, app/build.gradle.kts y release/TutorVirtualESUCAR-signed.apk (15.4 MB). Explicar por qué Android bloquea APKs sin firmar.</div>
+      <div class="slide-body"><p class="lead">Proceso reproducible listo para dispositivos reales</p><p class="lead">IE 3.3.1 (5%)</p><div class="kpi"><div class="kpi-val">1. Keystore .jks</div><div class="kpi-lbl">keytool RSA 2048tutor-virtual-release.jks</div></div><div class="kpi"><div class="kpi-val">2. build.gradle.kts</div><div class="kpi-lbl">signingConfigscreate("release")</div></div><pre class="code-block"><code>3. Build Release
+./gradlew:app:assembleRelease</code></pre><div class="kpi"><div class="kpi-val">4. Verificación</div><div class="kpi-lbl">apksigner verifyAPK 15.4 MB</div></div><div class="card"><h3>Entregables en el Repositorio</h3><ul><li>keystore/tutor-virtual-release.jks (alias: tutorvirtual).</li><li>release/TutorVirtualESUCAR-signed.apk verificado.</li><li>Firma V1/V2/V3 apta para instalación en celular real.</li></ul></div><div class="card"><h3>¿Por qué es Obligatorio Firmar?</h3><ul><li>Garantiza autenticidad e integridad del binario.</li><li>Android bloquea la instalación de APKs sin firma.</li><li>Permite actualizaciones conservando datos locales.</li></ul></div></div>
+      <div class="notes"><strong>Guion:</strong> 12:15–13:00 · Mostrar keystore/tutor-virtual-release.jks, el bloque signingConfigs en app/build.gradle.kts y el archivo release/TutorVirtualESUCAR-signed.apk.</div>
     </section>
-    <section class="slide " data-index="13">
+    <section class="slide ">
       <div class="slide-header">
         <span class="slide-num">13 / 14</span>
-        <h1>12. Colaboración en Equipo (GitHub y Trello)</h1>
+        <h1>12. Colaboración en GitHub y Trello</h1>
       </div>
-      <div class="slide-body"><p class="lead">Control de versiones, PRs, Issues resueltos y planificación</p><p class="lead">IE 3.3.2 (7%)</p><div class="card"><h3>Evidencia en GitHub (josartr/tutor-virtual-esucar)</h3><ul><li>Flujo de ramas por funcionalidad y Pull Requests (#1 a #6) revisados y fusionados en main.</li><li>4 Issues técnicos documentados y resueltos (#7 MVVM/4 roles, #8 Microservicios, #9 API Crossref, #10 Tests/APK).</li><li>Historial limpio con commits descriptivos (Conventional Commits) y README.md completo.</li><li>Sincronización final verificada en origin/main sin archivos temporales.</li></ul></div><div class="card"><h3>Planificación Compartida en Trello</h3><ul><li>Tablero público: https://trello.com/b/EOfpK7YI (enlazado en README.md).</li><li>Organización Kanban por etapas: Backlog → Por Hacer → En Progreso → En Revisión → Hecho.</li><li>José Arturo Torres: Arquitectura MVVM, DI, Microservicios FastAPI/PostgreSQL, Retrofit, Media3, PBKDF2, Tests y Firma APK.</li><li>Martín Hernández: Diseño UI Material 3 anti-fatiga, pantallas, formularios, validaciones visuales, documentación y QA.</li></ul></div><div class="card"><h3>Cómo el Trabajo Colaborativo Mejora la Mantenibilidad</h3><ul><li>Separar responsabilidades en capas MVVM y ramas independientes evitó conflictos de merge entre UI (Compose) y lógica/datos (ViewModel/Backend).</li><li>Las tarjetas de Trello vinculadas a PRs e Issues permiten trazabilidad completa desde el diseño (EP2) hasta la entrega final (EFT).</li></ul></div></div>
-      <div class="notes"><strong>Guion de defensa:</strong> GUION (13:00-13:45): Abrir el repositorio en GitHub mostrando commits, PR #6 e Issues #7-#10 cerrados, y abrir el tablero Trello público (https://trello.com/b/EOfpK7YI) explicando la distribución de tareas entre ambos integrantes.</div>
+      <div class="slide-body"><p class="lead">Trazabilidad completa del desarrollo en equipo</p><p class="lead">IE 3.3.2 (7%)</p><div class="kpi"><div class="kpi-val">6 PRs</div><div class="kpi-lbl">Ramas revisadas y fusionadas</div></div><div class="kpi"><div class="kpi-val">4 Issues</div><div class="kpi-lbl">#7 a #10 documentados y cerrados</div></div><div class="kpi"><div class="kpi-val">Trello</div><div class="kpi-lbl">Tablero público Kanban activo</div></div><div class="kpi"><div class="kpi-val">README</div><div class="kpi-lbl">Endpoints, APK, Trello y guía</div></div><div class="card"><h3>José Arturo Torres</h3><ul><li>Arquitectura MVVM, DI (AppContainer) y SQLite v7.</li><li>Microservicios FastAPI + PostgreSQL y Retrofit.</li><li>Radio Media3, PBKDF2, Tests (89.7%) y Firma APK.</li></ul></div><div class="card"><h3>Martín Hernández</h3><ul><li>Diseño UI Material 3 institucional anti-fatiga.</li><li>Pantallas Compose, formularios y validaciones visuales.</li><li>Documentación, QA funcional y tablero Trello.</li></ul></div></div>
+      <div class="notes"><strong>Guion:</strong> 13:00–13:45 · Abrir GitHub (commits, PR #6, Issues #7–#10) y el tablero Trello público https://trello.com/b/EOfpK7YI.</div>
     </section>
-    <section class="slide " data-index="14">
+    <section class="slide ">
       <div class="slide-header">
         <span class="slide-num">14 / 14</span>
-        <h1>13. Preparación para Modificación en Tiempo Real</h1>
+        <h1>13. Hoja de Ruta y Modificación en Vivo</h1>
       </div>
-      <div class="slide-body"><p class="lead">Mapa rápido de archivos para ajustes en vivo durante la defensa</p><p class="lead">IE 3.1.3 · IE 3.1.4 (32%)</p><div class="card"><h3>Dónde Modificar Según lo que Pida el Docente</h3><ul><li>Nuevo campo / validación en formulario → AuthUiState.kt o MainUiState.kt (propiedad val validX) + OutlinedTextField en LoginScreen.kt o Dialogs.kt.</li><li>Nuevo componente visual (Card/Button/LazyColumn) → DashboardScreen.kt, DeliverablesScreen.kt o CommonComponents.kt.</li><li>Nueva regla de negocio o privilegio → AuthModels.kt (UserRole) o TutorMainViewModel.kt.</li><li>Cambio en persistencia local → TutorDatabaseHelper.kt + SqliteTutorRepository.kt.</li><li>Cambio en microservicios → backend/academic-service/app/main.py + AcademicApiService.kt.</li></ul></div><div class="card"><h3>Checklist de 15 Minutos — Defensa Individual</h3><ul><li>00:00–02:00 · Ejecutar app en emulador + verificar backend (8081/8082).</li><li>02:00–04:30 · Explicar MVVM, paquetes, diseño Material 3 y navegación.</li><li>04:30–07:45 · Demo en vivo: validaciones con error, 4 roles, SQLite y excepciones.</li><li>07:45–11:00 · Demo en vivo: Cámara, Notificación, Microservicios CRUD y Crossref API.</li><li>11:00–13:45 · Ejecutar test unitario + JaCoCo (89.7%) + APK firmado + GitHub/Trello.</li><li>13:45–15:00 · Modificación en tiempo real solicitada por el docente.</li></ul></div><div class="card"><h3>Cierre — Tutor Virtual ESUCAR</h3><ul><li>Solución móvil integral, estable, probada (89.7% cobertura) y lista para distribución real (APK firmado).</li><li>Preguntas y demostración de modificación en tiempo real disponibles.</li></ul></div></div>
-      <div class="notes"><strong>Guion de defensa:</strong> GUION (13:45-15:00): Quedar listo en Android Studio para realizar la modificación en tiempo real que pida el docente (IE 3.1.3 — 12% y IE 3.1.4 — 20%). Recordar: leer bien la instrucción, ubicar el UiState -> ViewModel -> Composable / Backend, aplicar el cambio limpio y ejecutar para demostrarlo.</div>
-    </section>
-  </div>
+      <div class="slide-body"><p class="lead">Distribución de 15 minutos y mapa rápido de cambios</p><p class="lead">IE 3.1.3 · IE 3.1.4 (32%)</p><div class="kpi"><div class="kpi-val">0–2 min</div><div class="kpi-lbl">ArranqueApp + Backend</div></div><div class="kpi"><div class="kpi-val">2–5 min</div><div class="kpi-lbl">MVVM, UIy 4 Roles</div></div><div class="kpi"><div class="kpi-val">5–8 min</div><div class="kpi-lbl">SQLite, Cámaray Notificación</div></div><div class="kpi"><div class="kpi-val">8–11 min</div><div class="kpi-lbl">Microserviciosy Crossref API</div></div><div class="kpi"><div class="kpi-val">11–13 min</div><div class="kpi-lbl">Tests 89.7%y APK Firmado</div></div><div class="kpi"><div class="kpi-val">13–15 min</div><div class="kpi-lbl">Cambio enTiempo Real</div></div><div class="card"><h3>Mapa Rápido de Modificación en Vivo</h3><ul><li>Nuevo campo/validación → AuthUiState / MainUiState + Screen.</li><li>Nuevo componente UI → DashboardScreen / CommonComponents.</li><li>Cambio en BD local → TutorDatabaseHelper + SqliteRepository.</li><li>Cambio en backend → backend/*/app/main.py + ApiService.</li></ul></div><div class="card"><h3>Listo para Defensa Técnica</h3><ul><li>App compilada, probada (18/18) y firmada.</li><li>Microservicios y API externa operativos.</li><li>Espacio abierto para preguntas y cambio en vivo.</li></ul></div></div>
+      <div class="notes"><strong>Guion:</strong> 13:45–15:00 · Cerrar presentación y quedar en Android Studio listo para ejecutar la modificación en tiempo real solicitada por el docente.</div>
+    </section></div>
   <div class="controls">
     <button onclick="move(-1)">← Anterior</button>
     <span id="counter">1 / 14</span>
     <button onclick="move(1)">Siguiente →</button>
-    <button onclick="window.print()">Imprimir / PDF</button>
+    <button onclick="window.print()">PDF</button>
   </div>
   <script>
     const slides = Array.from(document.querySelectorAll('.slide'));
-    let current = 0;
-    function show(i) {
-      current = (i + slides.length) % slides.length;
-      slides.forEach((s, idx) => s.classList.toggle('active', idx === current));
-      document.getElementById('counter').textContent = `${current + 1} / ${slides.length}`;
-    }
-    function move(d) { show(current + d); }
-    document.addEventListener('keydown', e => {
-      if (e.key === 'ArrowRight' || e.key === ' ') move(1);
-      if (e.key === 'ArrowLeft') move(-1);
-    });
+    let cur = 0;
+    const show = i => { cur = (i + slides.length) % slides.length; slides.forEach((s,idx)=>s.classList.toggle('active',idx===cur)); document.getElementById('counter').textContent = `${cur+1} / ${slides.length}`; };
+    const move = d => show(cur + d);
+    document.addEventListener('keydown', e => { if(e.key==='ArrowRight'||e.key===' ') move(1); if(e.key==='ArrowLeft') move(-1); });
     show(0);
   </script>
 </body>
