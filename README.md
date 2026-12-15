@@ -184,7 +184,7 @@ cd backend/academic-service && pip install -r requirements.txt && uvicorn app.ma
 
 ## 🤝 Evidencia de Trabajo Colaborativo (GitHub y Trello)
 
-- **Tablero de planificación Trello:** *(Agregar aquí el enlace público del tablero Trello del equipo antes de la entrega en AVA)*
+- **Tablero de planificación Trello:** [Tutor Virtual ESUCAR — Tablero Trello](https://trello.com/b/EOfpK7YI)
 - **Control de versiones en GitHub:** Trabajo organizado con Pull Requests, ramas por funcionalidad e historial de commits verificable mediante:
   ```bash
   git shortlog -sn --all
